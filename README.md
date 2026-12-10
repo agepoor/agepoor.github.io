@@ -1,2 +1,4 @@
 # agepoor.github.io
-Forwards the old PunchPace address (agepoor.github.io/repflow) to punchpace.app with each device's data.
+
+Serves the old PunchPace address, agepoor.github.io/repflow, which forwards to https://punchpace.app with each device's data.
+The app's code: https://github.com/punchpace/punchpace
