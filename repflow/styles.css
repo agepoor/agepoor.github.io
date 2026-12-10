@@ -1,0 +1,4770 @@
+/* PunchPace brand: ink, warm off-white, punch orange; Saira (SIL OFL 1.1) for display type */
+/* Inter, a variable font (weights 100–900), Latin only: other scripts fall back to the phone's own font */
+@font-face {
+  font-family: Inter;
+  src: url(inter.woff2) format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Saira;
+  src: url(saira.woff2) format('woff2');
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Saira;
+  src: url(saira-italic.woff2) format('woff2');
+  font-weight: 500 800;
+  font-style: italic;
+  font-display: swap;
+}
+/* color-scheme (dark or light, so native controls match) comes with the colours in tokens.css */
+:root {
+  accent-color: var(--accent);
+}
+::selection {
+  background: var(--selection);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* a heading takes focus when its screen opens, so a screen reader starts there; it can't be used, so no focus box */
+:is(h1, h2)[tabindex='-1']:focus {
+  outline: none;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fs-md) / 1.5 var(--font-body);
+  overflow-wrap: break-word; /* a long word or address that doesn't fit (large text size) breaks instead of overflowing */
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+/* Buttons (design/README.md, Buttons; issue 255): every text button has one size, padding, weight, radius and icon gap,
+   set here from the --button-* tokens and nowhere else. A kind changes only its colours:
+   Quiet (the default): a fill one step up from what it sits on (--fill, set by a sheet or panel)
+   Main (.primary): the accent, in the display face; .lg for the one big action on a screen
+   Strong (.strong): filled in the text colour (Done)
+   Ghost (.ghost): text only, muted
+   .danger on Quiet or Ghost: red words, for taking something away
+   An icon-only button is a square; controls that aren't text buttons (list rows, choices, − / +, the run screen's
+   controls) have their own rules further down. */
+/* the quiet fill: one step up from what a button sits on. The page's background takes --surface; a surface (a card,
+   a dialog, a phone's step sheet) takes --surface-raised. */
+:root {
+  --fill: var(--surface);
+  --fill-hover: var(--surface-raised);
+}
+:is(.card, dialog, .e2about) {
+  --fill: var(--surface-raised);
+  --fill-hover: var(--surface-raised); /* a lighter hover would take a fold's muted words under 4.5:1 */
+}
+button,
+a.btn {
+  gap: var(--button-icon-gap); /* with an icon (.ib) */
+  min-height: var(--button-height);
+  padding: var(--button-padding-block) var(--button-padding-inline);
+  border: 1px solid transparent;
+  border-radius: var(--button-radius);
+  background: var(--fill);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  text-decoration: none;
+  cursor: pointer;
+}
+/* hover: a fill one step lighter. A plain selector on purpose: a kind or a component's own rule (a ghost's none, a
+   list row's) comes later with the same weight and keeps its background */
+button:hover,
+a.btn:hover {
+  background: var(--fill-hover);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+button.lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-lg-height);
+  border-radius: var(--button-lg-radius);
+  font-size: var(--button-lg-font-size);
+}
+button.strong {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+button.ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+button.danger {
+  color: var(--danger-text);
+}
+
+input,
+select,
+textarea {
+  background: var(--bg);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+}
+textarea {
+  display: block; /* not inline: no stray gap under it from the line it would sit on */
+  resize: vertical;
+}
+/* every control has a tap area of at least --size-target (design/README.md); test/e2e/a11y.test.js measures them */
+button,
+select,
+input:not([type='checkbox'], [type='radio']) {
+  min-height: var(--size-target);
+}
+/* controls that look smaller than that: an invisible ::after around them takes the taps */
+.rcard .skip,
+.rcard .info.tap,
+#minBtn,
+.swatches button,
+.days button,
+#vdiag a {
+  position: relative;
+} /* .durw .ds is already positioned */
+.rcard .skip::after,
+.rcard .info.tap::after,
+#minBtn::after,
+.durw .ds::after,
+.swatches button::after,
+.days button::after,
+#vdiag a::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--size-target)) / 2));
+}
+input[type='checkbox'] {
+  width: auto;
+}
+label {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+/* a label sits 8px above its field, wherever it is (design/README.md, spacing) */
+label:not(.chk):has(+ :is(input, select, textarea, .durw, .nstep, .days, .swatches, .volrow, .seg, .fieldrow)) {
+  margin-bottom: var(--space-2);
+}
+.view {
+  display: none;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-16);
+}
+.view.on {
+  display: block;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+h1 {
+  font: italic 800 var(--fs-3xl) / 1.2 var(--font-display);
+  margin: 0;
+}
+#appName {
+  line-height: 0;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 214px;
+}
+#appName .brand {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* path.lw, not .brand .lw: the side bar's logo is a <use> copy, and a selector can't reach into it past the copy */
+path.lw {
+  fill: var(--logo-word);
+}
+path.lm {
+  fill: var(--logo-mark);
+}
+/* the side bar (issue 193): on wide screens, from 48em (where the editor goes two columns too), in place of Home's icons
+   and the views' Back. In em, so larger text keeps the phone layout. Home's title stays for a screen reader */
+#side {
+  display: none;
+}
+@media (min-width: 48em) {
+  #side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--side-w);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom))
+      max(var(--space-4), env(safe-area-inset-left));
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    overflow-y: auto;
+  }
+  main {
+    margin-left: var(--side-w);
+  }
+  #lib > header {
+    margin: 0;
+  }
+  #lib > header .row,
+  main .navback {
+    display: none;
+  }
+  /* Routines: the title and New on one line, as on the board (New was beside Back) */
+  #routines > .vhead {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* New takes no height of its own: centred on the title's line, its tap area reaching past it, so the title starts as
+     high as on every other view */
+  #routines > .vhead .rtop {
+    height: 0;
+    align-items: center;
+    align-self: center;
+  }
+  #appName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+:root {
+  --side-w: 14.5rem;
+}
+/* Home from 72em (issue 193; a tablet on its side and up): today in the middle, this week and the last 12 weeks in a
+   column beside it (ui/week.js homeSide). The list's row takes the height the column needs, so the rows above it keep
+   their own height */
+#homeSide {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+@media (min-width: 72em) {
+  #lib.on {
+    display: grid;
+    max-width: 72rem;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-16);
+    align-items: start;
+  }
+  #lib > header {
+    display: contents;
+  }
+  #lib > :is(#dayBar, #liveBar, #list) {
+    grid-column: 1;
+  }
+  #homeSide {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1 / 4;
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+.hsec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.hsec > .hsh {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+}
+.hsh .hsx {
+  margin-left: auto;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* the week's days and the heatmap open their views: plain, no fill, the whole block one button */
+.hsweek,
+.hsheat {
+  position: relative; /* holds its screen reader text (.sr) */
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.hsweek {
+  display: flex;
+}
+.hsweek:hover,
+.hsheat:hover {
+  background: none;
+}
+.hsd {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.hsd i {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--border-control);
+}
+.hsd.on i {
+  border-color: transparent;
+}
+/* a day done this week is shaded as its square in the heatmap under it (issue 251) */
+.hsd.l1 i {
+  background: var(--heat-1);
+}
+.hsd.l2 i {
+  background: var(--heat-2);
+}
+.hsd.l3 i {
+  background: var(--heat-3);
+}
+.hsd.lo i {
+  background: var(--heat-log);
+}
+.hsd.ahead i {
+  border-color: var(--border);
+}
+.hsd.today {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.hsweek:hover .hsd:not(.on) i,
+.hsheat:hover .heat i:not(.fut) {
+  border-color: var(--text-muted);
+}
+#side .brand {
+  display: block;
+  flex: none;
+  width: 9rem;
+  height: auto;
+  margin-left: var(--space-3); /* on the edge where the items' icons start */
+}
+.navl,
+.navf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.navl button,
+.navf button {
+  display: flex;
+  align-items: center;
+}
+.navl button {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  min-height: var(--size-target);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  text-align: start;
+}
+.navl button:hover {
+  color: var(--text);
+}
+.navl button[aria-current='page'] {
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 600;
+}
+.navf {
+  margin-top: auto;
+  gap: var(--space-2);
+}
+.navf button {
+  justify-content: center;
+}
+#sideSync {
+  margin: 0;
+  padding: 0 var(--space-3);
+}
+#sideSync.s-err {
+  color: var(--danger-text);
+}
+#side .brand.mark {
+  display: none;
+}
+/* from 48em to 64em (a phone on its side, a tablet held upright) the full side bar would squeeze the page, the editor
+   most: a rail of icons, each label kept for a screen reader and shown as its tooltip; the sync state a dot */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  :root {
+    --side-w: 4.5rem;
+  }
+  #side {
+    align-items: center;
+    padding-inline: max(var(--space-3), env(safe-area-inset-left)) var(--space-3);
+  }
+  #side .brand.full {
+    display: none;
+  }
+  #side .brand.mark {
+    display: block;
+    width: 2rem;
+    margin: 0;
+  }
+  #side .navt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .navl button,
+  .navf button {
+    justify-content: center;
+    width: var(--size-target);
+    padding: 0;
+  }
+  #sideSync {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    margin-inline: auto;
+    border-radius: var(--radius-round);
+    background: var(--text-muted);
+    font-size: 0;
+  }
+  #sideSync.s-ok {
+    background: var(--success);
+  }
+  #sideSync.s-err {
+    background: var(--danger);
+  }
+}
+h2 {
+  font: italic 800 var(--fs-2xl) / 1.25 var(--font-display);
+  margin: 0;
+}
+.muted {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+/* Settings (Focus, #192): sections with the slash heading, each after the first starting with a line, no cards. Each
+   section spaces its parts with one rule, so no line picks its own margin (#143, design/README.md): 12px between
+   parts, 8px under a heading, and a section with more than one topic puts each in a group (.sgrp, under its own .ssub
+   heading), set off by 20px. test/e2e/a11y.test.js measures every gap. */
+#set > header,
+.vhead {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+/* a section starts with a line across, 24px above and below it, so sections read apart; the groups inside a section
+   have only space between them (20px), so a group never looks like a section of its own */
+#set .sset + .sset {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+/* the section's name in the text colour and its slash in the accent, so each section's start stands out. Home keeps
+   the grey slash (an orange one competed with the routines' colour dots there); Settings has no dots. Routine settings
+   (.e2sec) is a settings screen too, scanned the same way (#253) */
+#set .sset > .sech,
+#e2Set .e2sec > .sech {
+  color: var(--text);
+}
+#set .sset > .sech::before,
+#e2Set .e2sec > .sech::before {
+  background: var(--accent);
+}
+#set .sset,
+.sgrp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+#set .sset > *,
+.sgrp > * {
+  margin: 0;
+}
+#set .sset > .sech + *,
+.sgrp > .ssub + * {
+  margin-top: calc(var(--space-2) - var(--space-3));
+}
+#set .sset > :not(.sech) + .sgrp {
+  margin-top: calc(var(--space-5) - var(--space-3));
+}
+/* Guidance: the switch row, then the hours it uses, 12px apart as fields of one group */
+#partForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* a group's own heading: the topic in the body font, under the section's slash heading */
+.ssub {
+  font: 600 var(--fs-md) / 1.3 var(--font-body);
+  color: var(--text);
+}
+/* rows of a section, divided by lines as a list (Volume, Vibrate, Keep screen on): the name, a hint under it, and the
+   control at the end */
+.srows {
+  display: flex;
+  flex-direction: column;
+}
+.srow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding-block: var(--space-3); /* what's in a row stays 12px clear of the lines between rows */
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-md);
+}
+/* lines divide the rows; the list itself ends without one (no second line where a group or section follows), and
+   where there's no line the section's own gaps apply, without the row's padding on top of them */
+.srow:first-child {
+  padding-top: 0;
+}
+.srow:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.srt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.srt > .muted {
+  font-size: var(--fs-sm);
+}
+.srow .volrow {
+  flex: 1;
+  max-width: 20rem;
+}
+.rcard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.rcard {
+  transition: transform var(--duration-base);
+  gap: var(--space-3);
+}
+.rcard.arch {
+  opacity: 0.6;
+}
+.rcard.drag {
+  transition: none !important;
+  z-index: 5;
+}
+/* What a row gets when it's lifted, lands, flashes or has focus (a fill or a ring) is drawn on a layer that reaches
+   past the row (#272), so the fill has room around the dot, the grip and the name, and nothing inside moves when it
+   shows: --space-3 on each side, as a row's tap areas stick out past the content edge, and --space-1 above and below,
+   half the 8px between rows */
+.rcard {
+  position: relative;
+  isolation: isolate;
+}
+.rcard::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-3));
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+.rcard.drag::before {
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.rcard .info.tap:focus-visible {
+  outline: none;
+}
+.rcard:has(.info.tap:focus-visible)::before {
+  outline: 2px solid var(--focus);
+}
+/* Home (Focus, #188): routines are plain rows, known by a dot in their colour (--c on the row); a live workout too
+   (issue 215) */
+.rcard {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  min-height: var(--size-target-lg);
+}
+/* Home's rows: no lines, 8px apart (items in a list), each as tall as its tap targets; sections stand apart by space
+   and their titles (issue 204) */
+#list .grp,
+#rlist .grp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+#list .grp > .rcard,
+#rlist .grp > .rcard {
+  min-height: var(--size-target);
+}
+.rcard .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  background: var(--c);
+  flex: none;
+}
+.rcard .info {
+  flex: 1;
+  min-width: 0;
+}
+/* the routine's name and details open the editor: a button, so a keyboard and a screen reader reach it, that looks
+   like text (#131) */
+.rcard button.info {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: start;
+  white-space: normal; /* buttons don't wrap (below), but a long name or details must, not run under ✕ and play (#144) */
+}
+.rcard button.info .muted {
+  display: block;
+}
+.rcard .go {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-round);
+  padding: 0;
+  font-size: var(--fs-xl);
+}
+/* a row's play: just the icon in the routine's colour */
+.rcard .go {
+  width: var(--size-target);
+  height: var(--size-target);
+  flex: none;
+  background: none;
+  border-color: transparent;
+  color: var(--c);
+}
+/* A row's icon buttons (issue 207): a 44px tap area around a 20px icon, so each icon sits --space-3 inside its
+   button. The last one is pulled out by that inset, so its icon ends on the content edge; two side by side overlap by
+   it, where the row's own gap (--space-3) would otherwise sit between two tap areas: icon to icon, every gap
+   (details to ×, × to play, details to the today toggle) is then --space-6. */
+.rcard > :is(.go, .tg, .nogo):last-child,
+.rcard #mbPP {
+  margin-right: calc(-1 * var(--space-3));
+}
+.rcard :is(.skip, .nogo) + :is(.go, .tg) {
+  margin-left: calc(-1 * var(--space-3) - var(--ink-x) - var(--ink-play));
+}
+/* Optical correction (issue 215): the glyphs don't fill their 20px icon box alike. × leaves about 4px empty on each
+   side, play about 5px on its left, so with equal boxes the gap you see after × was 9px wider than the one before it.
+   × (and the empty place a done or skipped row keeps for it) comes 4px closer to the details, and what follows it closer
+   by both, so the gaps you see are --space-6 again; the today toggle (+ or ✓, about 3px empty) comes 3px closer.
+   Measured on the drawn shapes in test/e2e/a11y.test.js */
+.rcard {
+  --ink-x: 4px;
+  --ink-play: 5px;
+  --ink-toggle: 3px;
+}
+.rcard :is(.skip, .nogo) {
+  margin-left: calc(-1 * var(--ink-x));
+}
+.rcard.rrow .tg {
+  margin-left: calc(-1 * var(--ink-toggle));
+}
+.rcard .go:hover {
+  background: var(--tint-1);
+}
+/* Up next (issue 204): the one big thing on Home, standing out by size and space alone, without a card. One grid for every
+   width: on a phone Start goes full width under the details, from 40em it sits beside the name. It shares the list's
+   edges (the rows have no side padding, their dot sits at the left, their play button ends at the right), so its dot
+   lines up with the rows' dots, and Start and Not now end where the play buttons do. */
+.nxhero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.nxhero .nxhead {
+  display: flex;
+  row-gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1); /* 12px to the name with the block's gap: the title needs more air than a row does */
+}
+/* the brand slash, as every section heading has (issue 215: no routine dot; the big name says which routine), 8px
+   before its text like the others: the flex gap gives the 8px */
+.nxhero .sech.nxhead::before {
+  --slash-gap: 0px;
+}
+/* "Up next · Midday" keeps to one line; on a narrow screen the bars get shorter instead */
+.nxhead .nxwhen {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+/* the day so far, Home's first line (issue 215): "Friday · 1 of 4 done", a short bar per routine, done ones filled.
+   It's about the whole day, not Up next, so it's a strip of its own: a hairline under it across the content, 12px
+   below its text, then 24px to what comes next */
+.dayline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.dayline .nxbars {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.dayline b,
+.nxstats b {
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.nxbars {
+  display: flex;
+  gap: var(--space-1);
+}
+.nxbars i {
+  flex: 0 1 var(--space-6);
+  min-width: var(--space-1);
+  width: var(--space-6);
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--border-control);
+}
+.nxbars i.on {
+  background: var(--success);
+}
+.nxbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'name' 'meta' 'go';
+  row-gap: var(--space-2);
+}
+/* the name's cell: the room the name has, which its size is fitted to (#273) */
+.nxbody .nxnm {
+  grid-area: name;
+  display: flex; /* no line box around the button: as tall as the name, as before */
+  min-width: 0;
+  container-type: inline-size;
+}
+/* the name opens the editor: a button that looks like the title it is. Its size is a display size from the scale
+   (--nx-fs), smaller only as far as it needs to fit --nxw letters on a line (its longest word, and two lines: see
+   ui/views.js), at 0.65em a letter, the widest of the display font's usual letters; never under --fs-xl (#273) */
+.nxbody .nxname {
+  --nx-fs: var(--fs-5xl);
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  text-align: start;
+  white-space: normal;
+  /* breaks between words only (#273): only a word wider than the whole line breaks, with a hyphen where the device
+     can. Balanced, so a second line is never one lone character */
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: balance;
+  font: italic 800 var(--fs-5xl) / 1.1 var(--font-display); /* 1 put the descenders on the line under it */
+  font-size: max(var(--fs-xl), min(var(--nx-fs), 100cqi / (var(--nxw, 1) * 0.65)));
+}
+/* at most two lines, ending in "…", so a long name never pushes Start off the screen (#220); the button keeps the full
+   name for screen readers and its tooltip */
+.nxbody .nxname > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.nxbody .nxname.long {
+  --nx-fs: var(--fs-4xl);
+}
+.nxbody .nxmeta {
+  grid-area: meta;
+}
+.nxbody .go {
+  grid-area: go;
+  margin-top: var(--space-1); /* 12px under the details with the row gap: Start is a control of its own */
+}
+/* larger text on a phone (under 20em wide): today's progress goes under Up next instead of off the screen; at the
+   usual size its bars get shorter instead */
+@media (max-width: 19.99em) {
+  .nxhero .nxhead {
+    flex-wrap: wrap;
+  }
+}
+/* how this routine is going, after a hairline; Not now at the end, quiet, where the play buttons end */
+.nxstats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+  min-height: var(--size-target-lg);
+  margin-top: var(--space-3); /* 20px with the block's gap: the stats are about the routine, not part of its title */
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.nxstats .nxnot {
+  margin-left: auto;
+  margin-right: calc(
+    -1 * var(--button-padding-inline)
+  ); /* its text ends on the content edge, where the rows' icons end */
+}
+/* hover: the text lights up, no fill (a fill as tall as the tap area would nearly touch the line above) */
+.nxstats .nxnot:hover {
+  background: none;
+  color: var(--text);
+}
+/* Start beside the name once the list is 40em wide: the list, not the screen, so it also holds beside the weeks on a
+   wide Home (issue 193), where the screen is wide but the list isn't */
+#list {
+  container: list / inline-size; /* named: the name's own cell is a container too */
+}
+@container list (min-width: 40em) {
+  .nxbody {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name go' 'meta go'; /* Start centred on the name and its details, clear of the heading row */
+    column-gap: var(--space-6);
+  }
+  .nxbody .nxname {
+    --nx-fs: var(--fs-6xl);
+  }
+  .nxbody .nxname.long {
+    --nx-fs: var(--fs-5xl);
+  }
+  .nxbody .go {
+    align-self: center;
+    width: 280px;
+    margin-top: 0;
+  }
+}
+/* a phone on its side (under 32em tall, issue 193): a smaller Up next, so today's list shows under it */
+@media (max-height: 32em) {
+  .nxbody .nxname,
+  .nxbody .nxname.long {
+    --nx-fs: var(--fs-4xl);
+  }
+}
+/* home: today's routines as full cards, the rest as compact rows */
+/* a section heading (Focus): small caps in the body font, after the brand slash. Every section heading has it; field
+   labels and small groups inside a section don't (design/README.md) */
+.sech {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: var(--space-1) 0 var(--space-2);
+}
+.sech:not(.shead)::before,
+.sech .sht::before {
+  content: '';
+  display: inline-block;
+  --slash-h: 1.1em;
+  background: var(--text-muted); /* grey, not the accent: orange next to the routines' colour dots competed with them */
+  vertical-align: -0.2em;
+} /* brand slash */
+/* The brand slash: a 4px bar leaning 16°, drawn as a slanted shape inside its own box (not a skewed box, whose foot stuck
+   out past the content edge and was cut off wherever the heading's box clips, as a line clamp or … does). Its foot is on
+   the content edge; the gap to the text is measured from its middle, as the eye does (--slash-gap, 8px; 0 where a flex
+   gap gives it). --slash-h is its height. */
+.sech:not(.shead)::before,
+.sech .sht::before,
+#phase:not(:empty)::before,
+#kindL::before,
+#doneView .dlab::before {
+  --slash-lean: calc(0.2867 * var(--slash-h)); /* tan 16° × height: how far the top leans right of the foot */
+  flex: none;
+  width: calc(4px + var(--slash-lean));
+  height: var(--slash-h);
+  margin-right: calc(var(--slash-gap, var(--space-2)) - var(--slash-lean) / 2);
+  clip-path: polygon(var(--slash-lean) 0, 100% 0, 4px 100%, 0 100%);
+}
+/* sections on Home stand apart: 24px, the gap between sections (design/README.md) */
+.grp + .sech,
+.noday + .sech {
+  margin-top: var(--space-6);
+}
+/* Week and History (Focus, #190): the title under Back, as in Settings (above); the week's dates and streak under the
+   title */
+.vhead p {
+  margin: 0;
+}
+/* a routine's dot in its colour: filled when done, a ring when not. Colour is never the only signal: each day says
+   its counts in words, each routine its name and state */
+.wdot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--c, var(--text));
+}
+.wdot.on {
+  background: var(--c, var(--text));
+}
+.wdot.none {
+  border-color: transparent;
+}
+/* the week: one row per day, divided by lines; open, a day lists its routines */
+.wdays {
+  border-bottom: 1px solid var(--border);
+}
+.wday + .wday {
+  border-top: 1px solid var(--border);
+}
+/* the day's row: on a phone the day and its counts on top, the dots under the day; from 40em one line. With large text
+   the counts wrap under the day */
+.wsum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'name line ic' 'dots dots dots';
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--size-target);
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+.wsum b {
+  grid-area: name;
+}
+.wsum .wdots {
+  grid-area: dots;
+  margin-left: calc(2ch + var(--space-3)); /* under the day's name, past the date's column (.wdate) */
+}
+.wsum .wline {
+  grid-area: line;
+}
+.wsum .ic {
+  grid-area: ic;
+}
+.wday.rest .wsum {
+  grid-template-areas: 'name line';
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (min-width: 40em) {
+  .wsum {
+    grid-template-columns: 10em minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name dots line ic';
+  }
+  .wday.rest .wsum {
+    grid-template-columns: 10em minmax(0, 1fr);
+  }
+  .wsum .wdots {
+    margin-left: 0; /* a column of its own */
+  }
+}
+.wday > summary {
+  cursor: pointer;
+}
+.wday > summary::-webkit-details-marker {
+  display: none;
+}
+.wsum b {
+  font-weight: 600;
+}
+/* the date: two figures wide and right-aligned, so every date ends at the same place and the names start together */
+.wdate {
+  display: inline-block;
+  min-width: 2ch;
+  margin-right: var(--space-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-muted);
+}
+.wday.today .wsum b {
+  color: var(--accent-text);
+}
+/* the days still ahead are greyed: planned, not yet due */
+.wday.ahead .wsum b {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+/* the week shown: its dates from the content's left edge, where the title starts; ‹ and › together at the right edge.
+   Each arrow is a 20px icon in a 44px tap area (inset --space-3): the last is pulled out by that inset so its icon ends
+   on the edge, and the two touch, so from icon to icon the gap is --space-6, as in the routine rows */
+.wnav {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-3);
+}
+.wnav > span {
+  flex: 1;
+  min-width: 0;
+}
+.wnav .wstep + .wstep {
+  margin-left: calc(-1 * var(--space-3));
+}
+.wnav .wstep:last-child {
+  margin-right: calc(-1 * var(--space-3));
+}
+.wstep {
+  width: var(--size-target);
+  height: var(--size-target);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.wstep.prev .ic {
+  transform: rotate(180deg);
+}
+.wstep:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.wdots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.wline {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-align: end;
+}
+.wday > summary .ic {
+  color: var(--text-muted);
+  transition: transform var(--duration-fast);
+}
+.wday[open] > summary .ic {
+  transform: rotate(180deg);
+}
+/* an open day's routines, indented under the day: each row's dot starts where the day's name does and its line ends
+   where the day's counts do. The rows' hover area reaches --space-3 past both (the rows' padding), so it starts in the
+   gap after the date and ends where the chevron begins (18px, its size in week.js) */
+.witems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-1) 18px 0 2ch;
+  padding: 0 0 var(--space-2);
+}
+/* a routine that day: a button that looks like a row of text, so a keyboard reaches it; it opens the routine */
+.wrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-target);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.wname {
+  flex: 1;
+  min-width: 0;
+}
+.wwhat {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-align: end;
+}
+.witem.done .wname,
+.witem.skipped .wname {
+  color: var(--text-muted);
+}
+.witem.skipped .wname {
+  text-decoration: line-through;
+}
+/* what the colours and dots mean, at the bottom */
+.wlegend {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+.wlegend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wlegend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* the routines one per line, in columns where there is room, so each name is easy to find */
+.wlegend .wlnames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14em, 100%), 1fr)); /* one column, never wider than the legend */
+}
+.wlkey {
+  margin-top: var(--space-3) !important;
+  padding-top: var(--space-3) !important;
+  border-top: 1px solid var(--border);
+}
+.wdot.key {
+  --c: var(--text);
+}
+.wempty {
+  margin: var(--space-5) 0 0;
+}
+.card.noday {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4);
+  border-style: dashed;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.rcard .skip {
+  width: var(--size-target);
+  height: var(--size-target);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  opacity: 0.55;
+}
+.rcard .skip:hover {
+  opacity: 1;
+}
+#rlist.sorting {
+  touch-action: none;
+  user-select: none;
+}
+#rlist {
+  position: relative;
+}
+/* Your order with a mouse (issue 271): a row can be dragged, which its cursor and a grip in place of its dot say; the grip
+   sits over the dot, so nothing moves when it shows */
+.rcard .grip {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  #rlist.movable .rcard {
+    cursor: grab;
+  }
+  #rlist.movable .rcard .info {
+    cursor: inherit;
+  }
+  #rlist.movable .rcard:is(:hover, .drag, :has(.info:focus-visible)) .grip {
+    position: absolute;
+    left: 5px; /* centred where the 10px dot is */
+    top: 50%;
+    display: grid;
+    translate: -50% -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  #rlist.movable .rcard:is(:hover, .drag, :has(.info:focus-visible)) .dot {
+    visibility: hidden;
+  }
+  #rlist.sorting .rcard {
+    cursor: grabbing;
+  }
+}
+.dslot {
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-3));
+  box-sizing: content-box;
+  margin-top: calc(-1 * var(--space-1)); /* the size of a lifted row's fill (.rcard::before), border included */
+  padding-block: calc(var(--space-1) - 2px);
+  border: 2px dashed var(--text-muted);
+  border-radius: var(--radius-lg);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: top var(--duration-base);
+} /* where the dragged row will land */
+.rcard.drag.cancel {
+  opacity: 0.55;
+}
+.dslot.same {
+  border-style: solid;
+  opacity: 0.3;
+}
+.rcard.drag.lift {
+  transition: transform var(--duration-base) ease-out !important;
+}
+.rcard.landed::before {
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 8px 24px var(--shadow);
+}
+.rcard.flash::before {
+  animation: flash 1.3s ease-out;
+}
+@keyframes flash {
+  0%,
+  35% {
+    outline: 2px solid var(--c);
+    outline-offset: 0;
+  }
+  100% {
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+  }
+}
+/* a done or skipped row keeps ×'s place empty, so its one action sits where play does and the details line up */
+.rcard .nogo {
+  width: var(--size-target);
+  flex: none;
+}
+/* skipped today (#207): it keeps its place, the name muted and Skipped where the details were; the dot stays as it is,
+   as it says which routine, never its state (design/README.md) */
+.rcard.skipped b {
+  color: var(--text-muted);
+}
+/* done today: the name turns muted (not faded with opacity, which would drop below 4.5:1), a check beside it */
+.rcard.done b {
+  color: var(--text-muted);
+}
+/* a part of the day is a section of its own on Home (Morning · until 12:00): its times in plain case; the current
+   part's title in the text colour, marked now */
+.sech .pt {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sech.now {
+  color: var(--text);
+}
+.sech .pn {
+  color: var(--accent-text);
+}
+.days.whens {
+  flex-wrap: wrap;
+}
+.days.whens button {
+  min-width: max-content; /* equal widths; with a large text size the parts of the day wrap onto two lines */
+  max-width: none;
+  aspect-ratio: auto;
+  min-height: var(--size-target);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+}
+/* the done check: centred on the name's line, the row's gap on either side (no margin of its own) */
+.rcard .ok {
+  display: inline-flex;
+  align-self: center;
+  color: var(--success);
+}
+.rcard:is(.rrow, .today:not(.nxhero), .done) .info {
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-2);
+  line-height: 1.35;
+} /* one line (#207): the name, then its details at the end of the row */
+.rcard:is(.rrow, .today:not(.nxhero), .done) .info b,
+.rcard:is(.rrow, .today:not(.nxhero), .done) .info .muted {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rcard:is(.rrow, .today:not(.nxhero), .done) .info b {
+  flex: 0 1 auto;
+  min-width: 3em;
+  font-weight: 600;
+}
+.rcard:is(.rrow, .today:not(.nxhero), .done) .info .muted {
+  flex: none;
+  max-width: 55%; /* a long name gives way before short details do */
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* play again on a done row, and the Routines page's today toggle: just the icon, where play is on the other rows */
+.rcard .go.again,
+.rcard .tg {
+  color: var(--text-muted);
+}
+.rcard .tg {
+  width: var(--size-target);
+  height: var(--size-target);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 0;
+  background: none;
+}
+.rcard .tg.on {
+  color: var(--text);
+}
+.rcard .tg.ok {
+  color: var(--success);
+}
+/* All routines, at the end of Home: a quiet link to the Routines page, 20px under the list (8px under the note, which
+   keeps a card's 12px under it; 24px under Up next alone, which keeps its own 24px) */
+.card.noday + .allr {
+  margin-top: var(--space-2);
+}
+.nxhero + .allr {
+  margin-top: 0;
+}
+.allr {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-5);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+}
+.allr:hover {
+  background: none;
+  color: var(--accent-text);
+}
+/* the Routines page (#207): Back and New on one line, the title under them; the count and the sort above the list */
+.rtop {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+}
+.rtools {
+  display: flex;
+  flex-wrap: wrap; /* larger text: the sort goes under the count */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-sm);
+}
+.rsort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--text-muted);
+}
+.rsort select {
+  appearance: none; /* no arrow of its own: the sort icon says what it is, and its text ends on the content edge */
+  width: auto;
+  max-width: 100%;
+  min-height: var(--size-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+.days {
+  display: flex;
+  gap: var(--space-2);
+}
+.days button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--size-target);
+  min-height: 0;
+  aspect-ratio: 1; /* round, as wide as fits: seven in a row on a phone, each with a 44px tap area */
+  padding: 0;
+  border-radius: var(--radius-round);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+/* hovered, its lighter fill would take the muted label under 4.5:1: the label brightens with it, as in .seg */
+.days button:hover {
+  color: var(--text);
+}
+/* editor head: Days takes two columns next to Logging; the explainers share one line */
+.grid > .wide {
+  grid-column: span 2;
+}
+/* routine settings: three rows of three (rounds · how it plays · days and logging); two columns on narrow screens */
+.grid.hgrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 35em) {
+  .grid.hgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid.hgrid > .wide,
+  .grid.hgrid > .wm {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 21.25em) {
+  .grid > .wide {
+    grid-column: 1/-1;
+  }
+}
+/* one column when even two don't fit: below 280px at the default text size, so in practice a larger text size */
+@media (max-width: 17.5em) {
+  .grid.hgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* a field with a button beside it (Voice and its Test) */
+.fieldrow {
+  display: flex;
+  gap: var(--space-2);
+}
+.days button.on {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--on-accent);
+}
+.row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.grid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.grid > div > label {
+  line-height: 1.25;
+}
+.grid input,
+.grid select {
+  min-height: var(--size-target); /* min: a larger text size makes the field taller instead of cutting off the text */
+}
+input.dur.bad,
+input.dur.bad:focus {
+  border-color: var(--danger) !important;
+}
+
+.durw {
+  position: relative;
+}
+.durw input {
+  padding-right: 92px;
+}
+/* − and +: 36px inside the field, each with a 44px tap area that meets the other's */
+.durw .ds {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  min-height: 0;
+  width: 36px;
+  padding: 0;
+  border: none;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  touch-action: manipulation;
+  user-select: none;
+}
+.durw .ds:hover,
+.durw .ds:active {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+.durw .ds[data-d='-1'] {
+  right: 48px;
+}
+.durw .ds[data-d='1'] {
+  right: 4px;
+}
+label .dh {
+  color: var(--text-muted);
+}
+label .dh.bad {
+  color: var(--danger-text);
+  opacity: 1;
+}
+.tag {
+  font-size: var(--fs-xs);
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  white-space: nowrap;
+}
+/* a move with a tone: its colour (--t) as a light tint, the text mixed a little towards --text so it stays readable */
+.tag.t {
+  background: color-mix(in srgb, var(--t) 12%, transparent);
+  color: color-mix(in srgb, var(--t) 85%, var(--text));
+}
+.icon {
+  padding: var(--space-2) var(--space-3);
+}
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+.settings > div > label {
+  line-height: 1.25;
+}
+#eSndBox[hidden] {
+  display: none;
+}
+@media (max-width: 35em) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cuecount:empty {
+  display: none;
+}
+/* an explainer under a field and its hint, or under a row of fields: part of the same fields */
+.cuecount ~ details.info,
+.grid + details.info,
+.fieldrow + details.info {
+  margin-top: var(--space-1);
+}
+/* a slider has a browser margin of its own: the label's 8px is the gap */
+input[type='range'] {
+  margin-block: 0;
+}
+/* under a label, a slider keeps its 44px tap area but draws only its 16px thumb in the middle of it: the tap area
+   reaches into the space around it, so the label's 8px and the gaps below are measured from what you see */
+label + input[type='range'] {
+  display: block; /* not on a line of text, whose spacing would add a gap under it */
+  margin-block: calc((var(--space-4) - var(--size-target)) / 2);
+}
+.chk {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--size-target);
+  color: var(--text);
+}
+/* a checkbox in a .chk label is drawn as a switch (Focus): a pill with a knob that slides to the accent when on. It
+   stays a real checkbox, so keyboards and screen readers work as before; the label around it takes the taps. */
+.chk input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0;
+  cursor: pointer;
+  background: radial-gradient(circle at 13px 50%, var(--bg) 9px, transparent 10px) var(--border-control);
+  transition: background var(--duration-base);
+}
+.chk input[type='checkbox']:checked {
+  background: radial-gradient(circle at 31px 50%, var(--on-accent) 9px, transparent 10px) var(--accent);
+}
+.chk input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.nst {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  vertical-align: -2px;
+}
+/* runner */
+#run {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  transition: background 0.3s;
+  user-select: none;
+  overflow-y: auto; /* last resort on a very short screen: scroll rather than overlap */
+}
+#run.on {
+  display: flex;
+}
+/* Text never shrinks below its lines, or it spills over the circle (#134): the circle gives way instead */
+#run > * {
+  flex-shrink: 0;
+}
+#run .top {
+  width: 100%;
+  max-width: 760px;
+}
+#run .bar {
+  height: 4px;
+  background: var(--tint-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-top: var(--space-2);
+}
+#run .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  width: 0;
+  transition: width var(--duration-slow);
+}
+#run .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+#rRound {
+  flex: none;
+  white-space: nowrap; /* the name gets the … instead */
+}
+/* As big as fits: up to min(80vw, 50vh), smaller when the screen is short (a browser's address bar, the live pill,
+   large text). The height flexes and the width follows it; the text inside scales with the circle (cqw). */
+#stage {
+  position: relative;
+  height: min(80vw, 50vh);
+  min-height: 160px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 1 auto;
+  container-type: size;
+}
+#stage svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+/* Focus: a thin ring on a faint track, in the step's colour (ui/runner.js sets the ring's stroke) */
+#stage .track {
+  stroke: var(--tint-2);
+}
+#stage .center {
+  text-align: center;
+  z-index: 1;
+  width: 72%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* the step's name after a slash in the step's colour (--sc, set per step in ui/runner.js) */
+#phase {
+  font-size: clamp(17px, 2.8vh, 24px);
+  font-weight: 600;
+  text-align: center;
+  max-width: 92vw;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#phase:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  --slash-h: 0.9em;
+  background: var(--sc, var(--accent));
+  vertical-align: -0.08em;
+}
+#big {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: min(clamp(64px, 16vh, 150px), 45cqw);
+  font-weight: 700;
+  line-height: 1;
+  /* as wide as its column whatever the digits: a box that shrank from 10 to 9 left the slanted 0's edge, drawn past
+     the box, on screen (the browser redraws only the new, smaller box) */
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  text-box: trim-both cap alphabetic;
+  margin: 0.1em 0;
+} /* trimmed to the digits (cap height to baseline), so they sit exactly in the middle */
+#cueLine {
+  --cue-fs: min(clamp(20px, 4.2vh, 34px), 11cqw);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--cue-fs);
+  font-weight: 700;
+  line-height: 1.15;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#cueLine:empty {
+  display: none;
+}
+#stage.cue #cueLine {
+  display: -webkit-box;
+  min-height: 0;
+  height: calc(1.15 * var(--cue-fs)); /* one line at its full size for the whole step: a longer word gets smaller */
+}
+/* While a step runs nothing on the run screen moves: a combo or a sequence's move keeps two lines' room at its full
+   size for the whole step (a longer one gets smaller to fit, ui/runner.js fitText), centred in it beside the circle */
+#run.calls #call {
+  height: calc(2 * 1.1 * var(--call-fs));
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#big .ic {
+  position: static;
+  inset: auto;
+  transform: none;
+  width: 0.8em;
+  height: 0.8em;
+  display: block;
+  margin: 0 auto;
+}
+#big:has(.ic) {
+  margin: 0;
+}
+#sub {
+  font-size: clamp(14px, 2.4vh, 19px);
+  color: var(--text-muted);
+  min-height: 1.4em;
+  max-width: 100%;
+}
+#stage.nosub #sub {
+  display: none;
+}
+/* outside work (get ready, rest) the number is grey, so it's clear at arm's length that you're not working */
+#run:is([data-kind='prep'], [data-kind='rest']) #big {
+  color: var(--text-muted);
+}
+#call {
+  --call-fs: clamp(26px, 6vh, 56px);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--call-fs);
+  font-weight: 800;
+  min-height: 1.2em;
+  text-align: center;
+  letter-spacing: 0;
+  max-width: 92vw;
+  line-height: 1.1;
+}
+#call:empty {
+  min-height: 0;
+}
+#pips {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 90vw;
+  min-height: 14px;
+}
+#pips b {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  background: var(--border);
+  transition: all var(--duration-base);
+}
+#pips b.done {
+  background: var(--text);
+}
+#pips b.now {
+  background: var(--text);
+  transform: scale(1.5);
+}
+#next {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  text-align: center;
+}
+#run .ctrl {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  max-width: 400px;
+}
+#run .ctrl button {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-round);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface-raised);
+  border-color: transparent;
+  color: var(--text);
+}
+#run .ctrl button.sm {
+  width: var(--size-target-lg);
+  height: var(--size-target-lg);
+  background: none;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+#run .ctrl #pp {
+  width: 76px;
+  height: 76px;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+}
+#tapHint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+/* a phone on its side (Focus), and a tablet or computer on its side (issue 193): the circle and number on the left, the
+   step, what's next and the controls on the right,
+   so the number stays big on a short screen. Not on the done screen, which stays one column. */
+@media (orientation: landscape) and (max-height: 32em), (orientation: landscape) and (min-width: 48em) {
+  #run.on:not(.fin) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto auto auto 1fr auto;
+    grid-template-areas:
+      'top top'
+      'stage .'
+      'stage phase'
+      'stage call'
+      'stage pips'
+      'stage next'
+      'stage tap'
+      'stage .'
+      'stage ctrl';
+    column-gap: var(--space-6);
+    row-gap: var(--space-2);
+    justify-items: start;
+    padding-inline: max(var(--space-6), env(safe-area-inset-left)) max(var(--space-6), env(safe-area-inset-right));
+  }
+  #run.on:not(.fin) .top {
+    grid-area: top;
+    max-width: none;
+  }
+  #run.on:not(.fin) #stage {
+    grid-area: stage;
+    justify-self: center;
+    align-self: center;
+    height: min(72vh, 44vw);
+  }
+  #run.on:not(.fin) #big {
+    font-size: 38cqw; /* from the circle, not the short screen's height */
+  }
+  #run.on:not(.fin) #phase {
+    grid-area: phase;
+    text-align: start;
+    max-width: 100%;
+  }
+  #run.on:not(.fin) #call {
+    grid-area: call;
+    text-align: start;
+    max-width: 100%;
+  }
+  #run.on:not(.fin) #pips {
+    grid-area: pips;
+    justify-content: flex-start;
+  }
+  #run.on:not(.fin) #next {
+    grid-area: next;
+    text-align: start;
+  }
+  #run.on:not(.fin) #tapHint {
+    grid-area: tap;
+  }
+  #run.on:not(.fin) .ctrl {
+    grid-area: ctrl;
+    justify-self: stretch;
+  }
+}
+/* Coming up (issue 193): the next steps, each after a bar in its colour, with how long. Only beside the timer on a
+   tablet or computer on its side, where it takes Next's place; a phone keeps the one Next line */
+#coming {
+  display: none;
+}
+@media (orientation: landscape) and (min-width: 48em) and (min-height: 32.01em) {
+  #run.on:not(.fin) {
+    grid-template-rows: auto 1fr auto auto auto auto auto 1fr auto;
+    grid-template-areas:
+      'top top'
+      'stage .'
+      'stage phase'
+      'stage call'
+      'stage pips'
+      'stage tap'
+      'stage coming'
+      'stage .'
+      'stage ctrl';
+  }
+  #run.on:not(.fin) #next {
+    display: none;
+  }
+  #run.on:not(.fin) #coming {
+    grid-area: coming;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    justify-self: stretch;
+    margin-top: var(--space-3);
+  }
+}
+#coming .sech {
+  margin: 0;
+}
+#comingL {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#comingL li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+#comingL li::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--sc);
+}
+#comingL li.last::before {
+  display: none;
+}
+#comingL li > .ell {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+/* The timer as a bar (Settings → Timer, the default; Focus design): no circle. The kind of step over a big number on the
+   left edge, the step and its cue under it, then a bar with the workout so far, what's next and how long is left, and a
+   wide Pause between Previous and Next. A grid, so the parts sit in the design's order whatever their order in
+   index.html. The circle (data-timer='circle') keeps the layout above. */
+#kindL,
+#prog,
+#pCome,
+#pp .ppl {
+  display: none;
+}
+#run[data-timer='bar'].on:not(.fin) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* the number's row takes the free space (most of it, so the step sits a little under the middle as in the design), and
+     the number is as big as fits that row: a short screen or large text makes it smaller rather than scroll */
+  grid-template-rows: auto minmax(0, 2fr) auto auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'top' 'stage' 'phase' 'call' 'pips' 'tap' '.' 'prog' 'ctrl';
+  row-gap: 0; /* each part spaces itself from the one above, and only when it shows: an empty row takes no room */
+  justify-items: stretch;
+  align-items: stretch; /* not centred as in the circle's column: the number's row is sized by the grid, not its content */
+  padding-inline: max(var(--space-6), env(safe-area-inset-left)) max(var(--space-6), env(safe-area-inset-right));
+}
+#run[data-timer='bar'].on:not(.fin) .top {
+  grid-area: top;
+  max-width: none;
+  padding-bottom: var(
+    --space-3
+  ); /* the height of the progress bar it no longer shows (moved down to #prog), so the
+  minimize button keeps its room */
+}
+#run[data-timer='bar'] .top .bar,
+#run[data-timer='bar'].on:not(.fin) #next,
+#run[data-timer='bar'].on:not(.fin) #coming {
+  display: none;
+}
+#run[data-timer='bar'] #stage {
+  grid-area: stage;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  display: block;
+  container-type: size; /* the number is sized from the room this row gets (cqw, cqh) */
+  --over-under: calc(1rem + 48px); /* the kind of step over the number, the line under it and the gaps between */
+}
+#run[data-timer='bar'] #stage.nosub {
+  --over-under: calc(1rem + 16px); /* no line under it */
+}
+#run[data-timer='bar'] #stage svg {
+  display: none;
+}
+#run[data-timer='bar'] #stage .center {
+  width: 100%;
+  height: 100%;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: start;
+  gap: var(--space-2);
+}
+#run[data-timer='bar'] #kindL {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+#run[data-timer='bar'] #kindL::before {
+  content: '';
+  --slash-h: 14px;
+  --slash-gap: 0px; /* the flex gap gives the 8px */
+  background: var(--sc, var(--accent));
+}
+#run[data-timer='bar'] #big {
+  /* as wide as the design on a phone, and never taller than its row leaves after the kind of step over it and the line
+     under it */
+  font-size: min(44cqw, calc((100cqh - var(--over-under)) / 0.9));
+  line-height: 0.9;
+  text-box: none;
+  /* the font's tall ascent and descent reach past the snug line and would count as overflow of the timer's row; the
+     digits themselves stay inside, with a margin for the italic's slant */
+  overflow-y: clip;
+  overflow-clip-margin: 0.1em;
+  letter-spacing: -0.03em;
+  margin: var(--space-1) 0 0;
+}
+#run[data-timer='bar'] #big .ic {
+  margin: 0;
+}
+#run[data-timer='bar'] #cueLine {
+  --cue-fs: min(clamp(20px, 4.2vh, 34px), 9cqw);
+}
+#run[data-timer='bar'].on:not(.fin) #phase {
+  grid-area: phase;
+  text-align: start;
+  max-width: 100%;
+  font-size: clamp(var(--fs-lg), 3vh, var(--fs-2xl));
+  line-height: 1.3;
+}
+#run[data-timer='bar'] #phase::before {
+  display: none; /* the kind of step over the number carries the step's colour */
+}
+#run[data-timer='bar'].on:not(.fin) #phase:not(:empty) {
+  margin-top: var(--space-3);
+}
+#run[data-timer='bar'].on:not(.fin) #call:not(:empty),
+#run[data-timer='bar'].calls #call,
+#run[data-timer='bar'].on:not(.fin) #tapHint:is(:not(:empty), .rsv) {
+  margin-top: var(--space-2);
+}
+#run[data-timer='bar'].on:not(.fin) #pips:not(:empty) {
+  margin-top: var(--space-3);
+}
+#run[data-timer='bar'].on:not(.fin) #pips:empty {
+  display: none;
+}
+#run[data-timer='bar'].on:not(.fin) #call {
+  justify-content: flex-start; /* under the step's name, not centred in its room */
+  grid-area: call;
+  text-align: start;
+  max-width: 100%;
+}
+#run[data-timer='bar'].on:not(.fin) #pips {
+  grid-area: pips;
+  justify-content: flex-start;
+}
+#run[data-timer='bar'].on:not(.fin) #tapHint {
+  grid-area: tap;
+}
+#run[data-timer='bar'].on:not(.fin) #prog {
+  grid-area: prog;
+  margin-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+#prog .bar {
+  margin: 0;
+}
+#prog .bar i {
+  background: var(--accent);
+}
+.prow {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+#pNext {
+  min-width: 0;
+  white-space: nowrap; /* one line, cut off with …, so the bar never takes room from the number */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pLeft {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Previous, a wide Pause with its name, Next; Stop and the sound at the ends, quieter */
+#run[data-timer='bar'].on:not(.fin) .ctrl {
+  grid-area: ctrl;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  column-gap: var(--space-2);
+  justify-items: stretch;
+  max-width: none;
+  margin-top: var(--space-6);
+  container-type: inline-size; /* Pause drops its name where the row is too narrow for it (large text, a small phone) */
+}
+#run[data-timer='bar'] .ctrl button.sm {
+  width: var(--size-target);
+}
+#run[data-timer='bar'] .ctrl button.md {
+  width: 52px;
+  border-radius: var(--radius-lg);
+}
+#run[data-timer='bar'] .ctrl #pp {
+  width: auto;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+#run[data-timer='bar'] .ctrl #pp .ic {
+  width: 20px;
+  height: 20px;
+}
+#run[data-timer='bar'] #pp .ppl {
+  display: inline;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-lg);
+}
+@container (max-width: 18em) {
+  #run[data-timer='bar'] #pp .ppl {
+    display: none;
+  }
+}
+/* on its side (a phone, a tablet, a computer): the kind of step and the number on the left, the rest on the right */
+@media (orientation: landscape) and (max-height: 32em), (orientation: landscape) and (min-width: 48em) {
+  #run[data-timer='bar'].on:not(.fin) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top top'
+      'stage .'
+      'stage phase'
+      'stage call'
+      'stage pips'
+      'stage tap'
+      'stage prog'
+      'stage .'
+      'stage ctrl';
+    column-gap: var(--space-16);
+  }
+  #run[data-timer='bar'] #stage .center {
+    justify-content: center;
+  }
+  #run[data-timer='bar'] #big {
+    font-size: min(36cqw, calc((100cqh - var(--over-under)) / 0.9));
+  }
+  #run[data-timer='bar'].on:not(.fin) .ctrl {
+    margin-top: var(--space-3);
+  }
+}
+/* a tablet or computer on its side: the next four steps under the bar, as Coming up */
+@media (orientation: landscape) and (min-width: 48em) and (min-height: 32.01em) {
+  #run[data-timer='bar'].on:not(.fin) {
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top top'
+      'stage .'
+      'stage phase'
+      'stage call'
+      'stage pips'
+      'stage tap'
+      'stage prog'
+      'stage coming'
+      'stage .'
+      'stage ctrl';
+  }
+  #run[data-timer='bar'] #pNext {
+    display: none;
+  }
+  #run[data-timer='bar'] #pCome {
+    display: inline;
+  }
+  #run[data-timer='bar'].on:not(.fin) #coming {
+    grid-area: coming;
+    display: flex;
+    margin-top: var(--space-3);
+  }
+  #run[data-timer='bar'] #coming .sech {
+    display: none;
+  }
+}
+.flash {
+  animation: fl 0.25s;
+}
+/* a new combo or count on the run screen fades in rather than popping: a pop changes its size, and on the big number
+   that read as the screen shaking */
+#big.flash,
+#call.flash {
+  animation: fade-in 0.25s;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0.35;
+  }
+}
+details.info {
+  margin-top: 0; /* the 44px summary already leaves room above its text */
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+details.info > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  min-height: var(--size-target);
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  user-select: none;
+}
+details.info > summary::-webkit-details-marker {
+  display: none;
+}
+details.info > summary:before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform var(--duration-base);
+}
+details.info[open] > summary:before {
+  transform: rotate(90deg);
+}
+details.info > summary:hover {
+  color: var(--text);
+}
+details.info .body {
+  margin: var(--space-2) 0 0 17px; /* lines up with the summary text after its marker */
+  line-height: 1.5;
+}
+details.info .body p {
+  margin: 0 0 var(--space-2);
+}
+/* a note under a row of fields in an explainer (the step sheets' Timing) */
+details.info .body > .grid + p {
+  margin-top: var(--space-3);
+}
+@keyframes fl {
+  0% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+#done {
+  text-align: center;
+}
+
+.ic {
+  display: block;
+  flex: none;
+}
+button {
+  white-space: nowrap;
+}
+:not(header) > .row > :is(button, a.btn) {
+  max-width: 100%;
+  white-space: normal;
+} /* a button alone on its line that is still too wide (large text size) wraps its label instead */
+header .row {
+  flex-wrap: nowrap;
+  gap: var(--button-row-gap);
+}
+header {
+  flex-wrap: nowrap;
+}
+/* narrower than a 320px phone at the default text size, so in practice a larger text size: the title and buttons
+   no longer fit on one line, so they wrap (home keeps one line: its logo shrinks instead) */
+@media (max-width: 19.5em) {
+  header,
+  header .row {
+    flex-wrap: wrap;
+  }
+  #lib header,
+  #lib header .row {
+    flex-wrap: nowrap;
+  }
+}
+.ib {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* sync status: a small dot on Settings, only while syncing (after a moment), offline or failed */
+#setBtn {
+  position: relative;
+}
+#syncDot {
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--text-muted);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+#syncDot[hidden] {
+  display: none;
+}
+#syncDot.s-err {
+  background: var(--danger);
+}
+#syncDot.s-busy {
+  animation: dotin 0.2s 1.5s both;
+}
+@keyframes dotin {
+  from {
+    opacity: 0;
+  }
+}
+/* end of the list: New routine (a quiet row with a plus), then Reorder and Archived as quiet list tools */
+.addrow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-target-lg);
+  margin: var(--space-5) 0 0; /* set off from the list it ends, as a group of its own */
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 500;
+  font-size: var(--fs-md);
+}
+.addrow .ic {
+  color: var(--accent-text);
+}
+.addrow:hover {
+  background: none;
+  color: var(--accent-text);
+}
+.lfoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.lfoot button {
+  display: inline-flex;
+  align-items: center;
+  margin-left: calc(-1 * var(--button-padding-inline)); /* its text starts on the content edge */
+}
+.lfoot button:hover {
+  color: var(--text);
+}
+#e2Set .swatches {
+  margin-top: 0;
+}
+/* under their label, 8px like any field */
+.swatches {
+  display: flex;
+  gap: var(--space-2); /* all 8 colours on one row on a phone */
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.swatches button {
+  width: 36px;
+  height: 36px;
+  min-height: 0; /* 36px plus the 8px gap: 44px tap areas that meet */
+  border-radius: var(--radius-round);
+  padding: 0;
+  background: var(--c);
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  transition: transform var(--duration-fast);
+}
+.swatches button:hover {
+  background: var(--c);
+  transform: scale(1.08);
+}
+.swatches button.on {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--c);
+}
+.rcard .go {
+  display: grid;
+  place-items: center;
+}
+.cuecount span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* the voice can't keep up with a block: what happens instead (editor), and the run-screen line that says so */
+.vnote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  font-size: var(--fs-sm);
+}
+.vnote .vw {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--warning);
+  font-weight: 600;
+}
+.vnote .vw .ic {
+  flex: none;
+  margin-top: var(--space-1);
+}
+.vnote .vst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.vnote .vst button {
+  display: inline-flex;
+  align-items: center;
+}
+/* Moves per combo (ui/editor.js poolPreview): one row a combo, divided by lines centred between them; ▶ on the content
+   edge (its 44px tap area sticks out by its inset), the combo's moves as tags, under them what it takes */
+.pvrows {
+  display: flex;
+  flex-direction: column;
+}
+.pvrow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.pvrow:first-child {
+  padding-top: 0;
+}
+.pvrow:last-child {
+  padding-bottom: 0;
+}
+.pvrow + .pvrow {
+  border-top: 1px solid var(--border);
+}
+.pvp {
+  flex: none;
+  width: var(--size-target);
+  min-height: var(--size-target);
+  /* the 18px ▶ on the content edge and 12 from the tags: its tap area reaches past both */
+  margin: calc(-1 * var(--space-3)) calc((18px - var(--size-target)) / 2);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+.pvp:hover {
+  background: none;
+  color: var(--text);
+} /* ▶: a combo as set under Calls */
+.pvwhat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.pvtags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.pvwhat .fhint {
+  margin: 0;
+}
+.warn {
+  color: var(--warning);
+}
+.ok {
+  color: var(--success);
+}
+#tapHint.rsv {
+  min-height: 1.4em;
+}
+#rName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#rName span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 30em) {
+  .grid {
+    gap: var(--space-3);
+  }
+}
+/* done (Focus): Done after a slash in the routine's colour, the name, the time as the big number, the rest in a row */
+#doneView {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 420px;
+  text-align: start;
+}
+#doneView .dhead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+#doneView .dlab {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+#doneView .dlab::before {
+  content: '';
+  display: inline-block;
+  --slash-h: 1.1em;
+  background: var(--c, var(--accent));
+  vertical-align: -0.2em;
+}
+#doneView .dtime {
+  font: italic 700 clamp(72px, 18vh, 128px) / 0.9 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+#run.fin > *:not(#doneView) {
+  display: none !important;
+}
+#run.fin #doneView {
+  display: flex;
+}
+#doneView .badge {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-round);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* reduce motion (system setting): no flash, zoom or pop. A routine that moved still gets its outline, held still for
+   the same time; the run screen's transition checks the setting in ui/runner.js */
+@media (prefers-reduced-motion: reduce) {
+  .flash,
+  #big.flash,
+  #call.flash,
+  #doneView .badge {
+    animation: none;
+  }
+  .rcard.flash::before {
+    animation: none;
+    outline: 2px solid var(--c);
+  }
+}
+#doneView h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+#doneView .stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+#doneView .stat b {
+  display: block;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#doneView .stat span {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+#doneView .acts {
+  display: flex;
+  gap: var(--button-row-gap);
+  width: 100%;
+  margin-top: var(--space-3);
+}
+#doneView .nextb {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  min-width: 0;
+}
+#doneView .nextb span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#doneView .nextb + .acts {
+  margin-top: 0;
+}
+#doneView .acts button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* home actions: same visual gap between the icons and up to + Routine (icon padding = half the gap) */
+#lib header {
+  gap: var(--space-4);
+}
+#lib header .row {
+  gap: var(--space-1);
+}
+#lib header .row button.ghost {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 30em) {
+  #lib header {
+    gap: var(--space-3);
+  }
+  #lib header .row {
+    gap: 0;
+  }
+  #lib header .row button.ghost {
+    min-width: var(--size-target);
+    padding: 0 var(--space-2);
+  }
+  header .hb .lbl {
+    display: none;
+  }
+  header .hb {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+#histBtn {
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+#histBtn.on {
+  color: var(--accent-text);
+}
+#histBtn b {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+/* History (Focus, #190): three big figures, the heatmap, then the workouts under a heading per day */
+.hstats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+.hstat {
+  display: flex;
+  flex-direction: column;
+}
+.hstat b {
+  font: italic 700 var(--fs-3xl) / 1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.hstat span {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-columns: minmax(0, 1fr); /* the weeks share the width */
+  gap: var(--space-1);
+}
+/* wider than a phone the squares would grow past 40px: the heatmap keeps a phone's size (issue 193) */
+#hist .heat {
+  max-width: 30rem;
+}
+.heat i {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--heat-0);
+}
+.heat i.l1 {
+  background: var(--heat-1);
+}
+.heat i.l2 {
+  background: var(--heat-2);
+}
+.heat i.l3 {
+  background: var(--heat-3);
+}
+.heat i.lo {
+  background: var(--heat-log);
+}
+.heat i.fut {
+  background: none;
+}
+.heat i.today {
+  outline: 1.5px solid var(--text-muted);
+  outline-offset: 1px;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--heat-0);
+}
+.legend .l1 {
+  background: var(--heat-1);
+}
+.legend .l2 {
+  background: var(--heat-2);
+}
+.legend .l3 {
+  background: var(--heat-3);
+}
+.legend .lo {
+  background: var(--heat-log);
+  margin-left: var(--space-3);
+}
+/* a day's heading: small caps, like a list's label (no brand slash: it's a date, not a section) */
+.hday {
+  margin: var(--space-6) 0 0;
+  font: 600 var(--fs-xs) / 1.3 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.hlist {
+  margin-top: var(--space-1);
+}
+.hitem {
+  border-bottom: 1px solid var(--border);
+}
+.hitem > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-target);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.hitem > summary::-webkit-details-marker {
+  display: none;
+}
+.htime,
+.hdur {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.hitem > summary b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.hdur {
+  color: var(--text);
+}
+/* opened: what was done, and Remove */
+.hmore {
+  margin-top: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-2);
+}
+.hmore button {
+  display: inline-flex;
+  align-items: center;
+}
+.hnone {
+  margin: var(--space-6) 0 0;
+  text-align: center;
+}
+#doneView .streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  margin-top: -8px;
+}
+#run .lw {
+  display: flex;
+  justify-content: center;
+}
+#live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  background: var(--tint-1);
+  border-color: var(--border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-3);
+  max-width: 100%; /* a long device name (… another browser or app) wraps instead of pushing Play here off the screen */
+  white-space: normal;
+  text-align: start;
+}
+#live[hidden] {
+  display: none;
+}
+#run .ml {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half);
+  min-width: 0;
+}
+#minBtn {
+  flex: none;
+  padding: var(--space-1);
+  margin: -8px 0 -8px -8px;
+  background: none;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+#minBtn:hover {
+  color: var(--text);
+}
+/* a workout running or paused, here or elsewhere (issue 215): a banner above Up next, 24px apart. Not a list but a
+   notice, so a quiet filled card: where it is on top ("Paused on Windows PC", "In progress"), the routine's name and
+   its step under it, play or pause on its inner edge (the icon's inset pulled out, as in the rows) */
+#liveBar:not(:empty) {
+  margin-bottom: var(--space-6);
+}
+#liveBar .rcard {
+  position: relative;
+  overflow: hidden; /* the progress bar keeps to the rounded corners */
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.rcard.live {
+  cursor: pointer;
+}
+#liveBar .info {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+}
+#liveBar .lbw {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+#liveBar .lbn {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+#liveBar .lbn b {
+  flex: 0 1 auto;
+  min-width: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+#liveBar .lbn .muted {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+#mbTx {
+  font-variant-numeric: tabular-nums;
+}
+#mbP {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: var(--c);
+}
+#live b {
+  color: var(--text);
+  white-space: nowrap;
+}
+.amsg {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--notice);
+}
+.amsg a,
+.anote a {
+  color: inherit;
+}
+.anote {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.acct-k {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin: 0 0 var(--space-1); /* its group gives the space above */
+}
+.meth {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  border-top: 1px solid var(--border);
+}
+.meth:last-of-type {
+  border-bottom: 1px solid var(--border);
+}
+.meth span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meth b {
+  font-weight: 600;
+}
+.sstat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+}
+.sstat .ghost {
+  padding: var(--space-1) var(--space-2);
+  display: inline-flex;
+}
+.sstat [hidden] {
+  display: none;
+}
+.acct-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+dialog.ask {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  width: calc(100% - 32px);
+  max-width: 380px;
+}
+dialog.ask::backdrop {
+  background: var(--scrim);
+}
+dialog.ask h2 {
+  margin: 0 0 var(--space-2);
+}
+dialog.ask p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+dialog.ask p b {
+  color: var(--text);
+  font-weight: 600;
+}
+dialog.ask .chk {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+dialog.ask .chk input {
+  margin-top: var(--space-1);
+}
+dialog.ask .btns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+dialog.ask .btns button {
+  min-height: 44px; /* touch target (design/README.md) */
+}
+/* a choice led by the situation it fits (ask() buttons with a lead), e.g. the sign-out dialog */
+dialog.ask .choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+dialog.ask .choice + :not(.choice) {
+  margin-top: var(--space-2);
+}
+dialog.ask .choice h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+dialog.ask .choice p {
+  margin: 0;
+}
+/* messages at the bottom of the screen (ui/html.js toast): errors, or info */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  background: var(--danger-surface);
+  color: var(--text);
+  border: 1px solid var(--danger-border);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  z-index: 9999;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+#toast.info {
+  background: var(--surface-raised);
+  border-color: var(--tint-3);
+}
+/* plain text pages (privacy.html): readable line length, the app's type and colours */
+.doc {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-16);
+}
+.doc h1 {
+  margin-bottom: var(--space-1);
+}
+.doc h2 {
+  font-size: var(--fs-xl);
+  margin: var(--space-6) 0 var(--space-2);
+}
+.doc p,
+.doc ul {
+  margin: 0 0 var(--space-3);
+}
+.doc ul {
+  padding-left: var(--space-5);
+}
+.doc li {
+  margin-bottom: var(--space-2);
+}
+.doc .card p:last-child,
+.doc .card ul:last-child {
+  margin-bottom: 0;
+}
+.doc a {
+  color: var(--accent-text);
+}
+/* the About card in Settings: plain links in a row */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.links a {
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target);
+}
+/* a link that looks like a button (the problem report links in Settings → About) */
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  white-space: nowrap;
+}
+/* the problem report as it will be sent: wraps, so long lines (the user agent) don't widen the page */
+pre.report {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  margin-left: 0;
+}
+/* a routine from a newer version of the app (issue 155): only its read-only card and Back */
+#edit:not(.ro) #edRO,
+#edit.ro > :not(header, #edRO),
+#edit.ro header :is(.row, .edname) {
+  display: none !important;
+}
+.edro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.edro p {
+  margin: 0;
+  color: var(--text-muted);
+}
+.edro ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+/* The editor (#152, ui/outline.js): the outline (#edNew), or with .more Routine settings (#e2Set). On a phone Routine
+   settings takes the whole screen, with its own Back and Done in place of the editor's header */
+#edit.more #edNew {
+  display: none;
+}
+@media (max-width: 47.99em) {
+  #edit.more > header {
+    display: none;
+  }
+}
+#edit:not(.more) #e2Set {
+  display: none;
+}
+
+/* a section of Routine settings: its heading, then its fields 12 apart */
+.e2sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.e2sec .sech {
+  margin: 0;
+}
+/* sound and voice for routines (ui/sound.js sndForm; issue 253), in Settings and as a routine's own alike: the switches
+   as rows, then its groups of fields (the voice, counting, how it sounds) 20px apart, as groups in a section are. A
+   group's two fields sit side by side where each gets 16rem (Settings on a tablet or computer; never the editor's 30rem panel), else one under the other, 12px apart */
+.sndbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.sndg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+/* Voice and its Test share a row only while the menu keeps room for a voice's name; else Test goes under it */
+.sndbox .fieldrow {
+  flex-wrap: wrap;
+}
+.sndbox .fieldrow select {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.e2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6); /* sections (design/README.md, spacing) */
+}
+/* the editor's header (Focus board, issue 151): Back on the content edge, Test and Done at the end, and the
+   name with its steps and length on a line of its own under them; from 48em all on one line */
+#edit > .edhead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'back . acts' 'name name name';
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-3);
+}
+/* Back as on the other views: the arrow and the word, on the content edge (.edge-start) */
+#edit .edback {
+  grid-area: back;
+  justify-self: start;
+  color: var(--text);
+}
+.edacts {
+  grid-area: acts;
+  justify-content: flex-end;
+}
+.edname {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  min-width: 0;
+}
+.caps {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.edname input {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 0 0 var(--space-1);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--border-control);
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-2xl);
+}
+.edname input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+.edmeta {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+/* how long the name is against its 40 (#220), at the end of the line under it, only near the limit */
+.e2count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+@media (min-width: 48em) {
+  #edit > .edhead {
+    grid-template-areas: 'back name acts';
+    column-gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  .edname {
+    flex-wrap: nowrap;
+  }
+  .edname input {
+    flex: 0 1 18em;
+    font-size: var(--fs-3xl);
+  }
+}
+/* the settings and notes card: its heading with Edit, then when, how it runs, and the notes. --rc is the routine's
+   colour, set on the editor (ui/outline.js) */
+.e2about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+}
+.e2abhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.e2abhead .sech {
+  margin: 0;
+}
+.e2abhead button {
+  margin-block: calc(-1 * var(--space-3)); /* the row as tall as its heading; Edit's tap area reaches past it */
+  margin-right: calc(-1 * var(--button-padding-inline)); /* its text ends on the content edge */
+}
+.e2ablines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+}
+.e2when {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.e2when .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--rc);
+}
+.e2notes {
+  font-style: italic;
+  white-space: pre-line; /* the notes' own lines */
+  /* at most three lines, ending in "…", so long notes never fill the panel and push the steps out of view; Edit shows
+     them in full, and a screen reader still reads them all */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.e2notes:empty {
+  display: none;
+}
+.e2notes.all {
+  display: block;
+}
+/* Show all / Show less under the notes: its text on the content edge, its tap area reaching past it */
+.e2all {
+  align-self: flex-start;
+  margin-inline-start: calc(-1 * var(--button-padding-inline));
+  margin-block: calc(-1 * var(--space-2));
+}
+/* the card and the steps: on a phone each a section of the editor's stack (the holder adds no box), on a wide screen
+   the panel (below) */
+.e2panel {
+  display: contents;
+}
+/* the steps as rows; their heading only in the panel, where the timeline isn't right above them */
+.e2body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2); /* a heading and what it heads */
+}
+.e2listt {
+  display: none;
+  margin: 0;
+}
+/* Add a step: a button for each kind */
+/* Back and Done over the title, as the editor's own header */
+.e2sethead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.e2sethead .row {
+  justify-content: space-between;
+}
+.e2close {
+  display: none;
+}
+/* the timeline (Focus board, issue 151): its heading, the ruler, the tiles (one control) and the line naming the picked part,
+   with the legend under it. On a phone the tiles are wider than the screen and scroll sideways */
+.tl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* the heading, with the buttons that add a step at its end; on a phone they go under it */
+.tlhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+}
+.tlhead .sech {
+  margin: 0;
+}
+/* the heading, then Get ready and the rounds as quiet buttons, each a full tap area; on a narrow screen or with large
+   text they wrap under the heading */
+.tlhl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tlhl .sech {
+  margin-right: var(--space-2);
+}
+/* Get ready and the rounds: the timeline heading's details, in its small type, that open their sheets. Not text
+   buttons (design/README.md, Buttons): at a button's size they no longer fit beside the heading */
+.tlq {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.tlq:hover {
+  color: var(--text);
+}
+/* one row of add buttons: on a phone it scrolls sideways rather than taking a second line */
+.tlhead .e2add {
+  flex-wrap: nowrap;
+  gap: var(--button-row-gap);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.e2add button {
+  flex: none;
+}
+.tlscroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.tlin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: max(100%, var(--tlw, 0px)); /* --tlw: the drawing's width, every tile at least 4rem (ui/outline.js) */
+  padding-bottom: var(--space-1); /* room for the playhead under the tiles */
+}
+/* the rounds over the tiles: a label and a line along each round's stretch */
+.tlbands {
+  position: relative;
+  height: 1.6em;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.tlbands span {
+  position: absolute;
+  bottom: 0;
+  padding: 0 var(--space-1) var(--space-1);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-bottom: 2px solid var(--border-control);
+}
+.tlmarks {
+  position: relative;
+  /* the labels, then a strip for the small marks under them; at least 24px tall, as a target to scrub (WCAG 2.5.8) */
+  height: max(calc(1.4em + var(--space-1)), var(--space-6));
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tlmarks span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: var(--space-1);
+  border-left: 1px solid var(--border-control);
+  white-space: nowrap;
+}
+/* the small marks between the labelled ones */
+.tlmarks span.mn {
+  top: auto;
+  height: var(--space-1);
+  padding: 0;
+}
+/* the ruler and the rounds over it scrub the preview (ui/outline.js tlScrub): a drag there moves the playhead rather
+   than scrolling the timeline, which the tiles still do */
+.tlmarks,
+.tlbands {
+  touch-action: none; /* the plain arrow, as over a video editor's ruler: not a resize cursor, nothing is resized */
+  user-select: none;
+}
+/* the tiles are one control: a tap picks the part under it and moves the preview there, arrow keys step through them */
+.tlbar {
+  position: relative;
+  height: 56px;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+.tlbar:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* a tile: a tint of what it is, with a stripe of its full colour at its start (as the outline's rows), its name and
+   time. --kc is that colour. The 4px between tiles is a transparent edge, so each tile stays exactly to scale */
+.tls {
+  --kc: var(--rc, var(--routine-blue));
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  overflow: hidden;
+  border-right: var(--space-1) solid transparent;
+  background: color-mix(in srgb, var(--kc) 22%, var(--surface)) padding-box;
+  border-radius: var(--radius-md);
+  box-shadow: inset 3px 0 0 var(--kc);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+}
+.tls > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tln {
+  font-weight: 500;
+}
+.tls.tiny > span {
+  visibility: hidden;
+}
+.tls.prep {
+  --kc: var(--step-prep);
+}
+.tls.rest,
+.tls.round {
+  --kc: var(--step-rest);
+}
+/* no fixed length (a wait for a tap, reps counted by tapping): striped */
+.tls.open,
+.tls.wait {
+  background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--kc) 22%, var(--surface)) 0 6px,
+      var(--surface) 6px 12px
+    )
+    padding-box;
+}
+.tls.wait {
+  --kc: var(--text-muted);
+}
+/* with a mouse: the tile under the pointer is outlined, so you see what a click picks */
+@media (hover: hover) {
+  .tls:hover:not(.on) {
+    box-shadow:
+      inset 3px 0 0 var(--kc),
+      inset 0 0 0 1px var(--border-control);
+  }
+}
+.tls.same {
+  box-shadow:
+    inset 3px 0 0 var(--kc),
+    inset 0 0 0 1px var(--text-muted);
+}
+.tls.on,
+.tls.cur {
+  box-shadow:
+    inset 3px 0 0 var(--kc),
+    inset 0 0 0 2px var(--text);
+}
+/* the preview's playhead, as in a video editor: a head on the ruler with the preview's time, and a line from it down
+   through the tiles. In the text colour with an edge of the background, so it shows on a tile of any colour (the
+   routine's colour can be the accent's) */
+.tlph {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.tlph::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+/* the head: the ruler's height, over its marks; ui/outline.js keeps it inside the timeline at both ends */
+.tlpht {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+/* what the colours are */
+.tlkey {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.tlk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tlk::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--rc);
+}
+.tlk.rest::before {
+  background: var(--step-rest);
+}
+.tlk.prep::before {
+  background: var(--step-prep);
+}
+/* under the tiles: the legend, and what the picked part is (or how to pick one) at the end of the line */
+.tlfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+}
+.tlfoot > p {
+  margin: 0;
+}
+.tlcap {
+  min-height: 1.4em;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.ol {
+  display: flex;
+  flex-direction: column;
+}
+.olrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-target); /* a touch target and no more, so the list reads as one timeline (a rest row too) */
+  margin: 0;
+  padding: 0 var(--space-3);
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  font-weight: 500;
+  transition: background var(--duration-base);
+}
+.olrow .grow {
+  display: flex;
+  flex-direction: column;
+  white-space: normal; /* a button keeps its text on one line; a long name at a large text size wraps instead of running into the time */
+  line-height: 1.25; /* a step with the round it runs in under its name fits the same 44px row as the rest */
+}
+.olrow .grow b {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.olrow > .tnum {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.olno {
+  flex: none;
+  min-width: 2ch;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.olrow .olno {
+  font-weight: 400;
+}
+.olbar {
+  flex: none;
+  width: 3px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--rc);
+}
+.olgo {
+  display: flex;
+  flex: none;
+  color: var(--border-control);
+}
+.olprep,
+.olrest {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.olprep .olbar {
+  background: var(--text-muted);
+}
+.olrest .olbar {
+  background: var(--border-control);
+}
+@media (hover: hover) {
+  .olrow:hover {
+    background: var(--surface);
+  }
+}
+.olrow.lit,
+.olrow.open {
+  background: var(--surface);
+}
+/* the row at the preview's playhead (issue 245): its bar ringed in the routine's colour and its number in the text
+   colour; a ring and a colour, so nothing in the row moves as the playhead passes */
+.olrow.now .olbar {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--rc);
+}
+.olrow.now .olno {
+  color: var(--text);
+}
+/* the steps of a round: one row each, 4 apart, so the list reads as one timeline (design/README.md) */
+.olcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.olempty {
+  margin: var(--space-3) var(--space-2);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.tnum {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* the sheet: from the bottom on a phone, over the dimmed outline */
+dialog.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  margin: auto auto 0;
+  padding: var(--space-2) var(--space-4) var(--space-6);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow-y: auto;
+}
+dialog.sheet::backdrop {
+  background: var(--scrim);
+}
+/* wider than a phone: a dialog in the middle of the screen, rounded all round, instead of a sheet hanging off the
+   bottom edge (a side panel on wide screens comes with #156) */
+@media (min-width: 40em) {
+  dialog.sheet {
+    max-width: 560px;
+    max-height: 85vh;
+    margin: auto;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding-bottom: var(--space-4);
+  }
+}
+.shhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.shhead h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+.shhead .shclose {
+  width: var(--size-target);
+  margin-right: calc(
+    -1 * var(--space-3)
+  ); /* the × on the content edge, its tap area past it (design/README.md, grid) */
+  padding: 0;
+  justify-content: center;
+  color: var(--text-muted);
+}
+dialog.sheet > p {
+  margin: var(--space-2) 0 var(--space-3);
+}
+.addk {
+  display: grid;
+  gap: var(--space-2);
+}
+.addk button {
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+/* wide screens (issue 156; the Focus board since 151): the editor takes the whole screen, the side bar makes way, laid
+   out as one frame without cards: the header across the top; under it the preview on the left, on a surface of its
+   own, and the panel on the right with what's open (a step's sheet, opened in place rather than over the page, or
+   Routine settings), or the settings card and the steps as rows when nothing is (issue 245); the timeline across the
+   bottom, with Get ready and the rounds in its heading. Lines, not gaps, between the parts. The frame fills the screen;
+   the panel scrolls on its own. In em, so larger text keeps the phone layout */
+@media (min-width: 48em) {
+  body:has(#edit.on) #side {
+    display: none;
+  }
+  body:has(#edit.on) main {
+    margin-left: 0;
+  }
+  /* the name as a plain title: its line shows only on hover and while typing */
+  #edit.on .edname input:not(:hover, :focus-visible) {
+    border-bottom-color: transparent;
+  }
+  #edit.on:not(.ro) {
+    display: grid;
+    max-width: none;
+    height: 100vh; /* the frame is the screen: the panel scrolls inside it, the timeline stays at the bottom */
+    min-height: 44rem; /* a short screen (a phone on its side) scrolls the page instead */
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem); /* the board's panel: 380px */
+    grid-template-rows: auto minmax(22rem, 1fr) auto;
+  }
+  #edit > header {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: var(--space-3) var(--space-6);
+  }
+  /* the editor's parts are placed on the grid themselves */
+  #edit #edNew,
+  #edit.more #edNew {
+    display: contents;
+  }
+  #edit #e2Pv {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    padding: var(--space-5) var(--space-6);
+    border-radius: 0;
+  }
+  #edit .tl {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    padding: var(--space-4) var(--space-6) var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  #edit > :is(#edSheet[open], #e2Set),
+  #edit #e2Panel {
+    grid-column: 2;
+    grid-row: 2;
+    position: static; /* an open dialog that isn't modal is placed absolutely */
+    height: auto; /* and as tall as what's in it: here the row's height, scrolling inside */
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: var(--space-5) var(--space-6) var(--space-6); /* its heading level with the preview's */
+    overflow-y: auto;
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--bg);
+  }
+  /* with nothing open: the settings card and under it the steps as rows, the panel scrolling (issue 245) */
+  #edit #e2Panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6); /* sections */
+  }
+  #edit #e2About {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+  #edit .e2listt {
+    display: block;
+  }
+  /* the rows' number and arrow on the panel's content edges, their highlight reaching past them */
+  #edit #e2List {
+    margin-inline: calc(-1 * var(--space-3));
+  }
+  #edit:is(.more, :has(#edSheet[open])) #e2Panel {
+    display: none;
+  }
+  /* Routine settings in the panel: the title and a ×, as a step's sheet; the editor's header already has Back and Done */
+  #edit .e2sethead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #edit .e2sethead .row {
+    display: none;
+  }
+  #edit .e2close {
+    display: flex;
+    width: var(--size-target);
+    padding: 0;
+    justify-content: center;
+  }
+  /* a step in the panel: its fields from the top, Duplicate and Delete at the bottom */
+  #edit > #edSheet[open] {
+    inset: auto;
+    width: auto;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--space-5); /* its title level with the preview's heading */
+    /* on the page's background, the quiet fills one step lighter than on a phone's sheet */
+    --fill: var(--surface);
+    --fill-hover: var(--surface-raised);
+  }
+  #edit > #edSheet .shhead {
+    padding-top: 0;
+  }
+  #edit > #edSheet .shclose,
+  #edit .e2close {
+    margin-block: calc(-1 * var(--space-2)); /* the head as tall as the title; the ×'s tap area reaches past it */
+  }
+  #edit > #edSheet .shfoot {
+    margin-top: auto;
+    padding-top: var(--space-6);
+  }
+  /* the preview fills its part of the screen, its step as large as on the board, the tiles taller */
+  #e2Pv .pvstage {
+    flex: 1;
+    min-height: 0;
+  }
+  .pvbig {
+    font-size: var(--fs-6xl);
+  }
+  .tlbar {
+    height: 64px;
+  }
+  /* the routine fits the width, unless it has too many parts for each to be a readable tile: then it scrolls, as on a
+     phone (core/preview.js layout, issue 240) */
+}
+/* the preview (ui/preview.js, issue 151): the step at the playhead as the run screen shows it, then play, the clock and
+   which step it is. Every line has a fixed height and the number tabular figures, so nothing moves while it plays */
+.pv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+}
+.pv > .sech {
+  margin: 0;
+}
+.pvstage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  text-align: center;
+}
+.pvstage > p {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pvkind.sech {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
+  line-height: 1.5;
+}
+.pvkind.sech::before {
+  background: var(--pc, var(--text-muted)); /* the step's colour, as on the run screen */
+}
+.pvname {
+  height: 1.3em;
+  font: italic 700 var(--fs-xl) / 1.3 var(--font-display);
+}
+.pvbig {
+  height: 1em;
+  font: italic 700 var(--fs-5xl) / 1 var(--font-display);
+}
+.pvline {
+  height: 1.5em;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.pvctl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pvplay {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-target);
+  padding: 0;
+  border-radius: var(--radius-round);
+  background: var(--text);
+  color: var(--bg);
+}
+.pvplay:hover {
+  background: var(--text);
+}
+.pvplay:disabled {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: default;
+}
+.pvclock {
+  flex: none;
+}
+.pvwhere {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+/* after Delete: Undo at the bottom of the screen for a few seconds */
+.undo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: 0 var(--space-1) 0 var(--space-4);
+  transform: translateX(-50%);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.undo[hidden] {
+  display: none;
+}
+.undo button {
+  color: var(--accent-text);
+}
+/* the row whose sheet is open in the panel beside it */
+.ol .olrow.open {
+  background: var(--surface-raised);
+  border-color: var(--rc, var(--accent));
+  border-style: solid;
+}
+/* the step sheets (ui/sheets.js): the step's number with the slash in the routine's colour (the Focus board's panel),
+   its name and the line that sums it up, then the step's parts, each group spaced by one rule */
+/* every sheet's title and Routine settings': the slash in the routine's colour, then the title */
+.shtitle {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font: italic 700 var(--fs-xl) / 1.3 var(--font-display);
+}
+.shtitle::before {
+  --slash-h: 1em;
+  --slash-lean: calc(0.2867 * var(--slash-h));
+  content: '';
+  flex: none;
+  width: calc(4px + var(--slash-lean));
+  height: var(--slash-h);
+  margin-right: calc(var(--space-2) - var(--slash-lean) / 2);
+  clip-path: polygon(var(--slash-lean) 0, 100% 0, 4px 100%, 0 100%);
+  background: var(--rc, var(--text-muted));
+}
+.shtop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1); /* the line under the name is part of it */
+}
+/* a timed step's cue: room for a sentence, as on the board */
+.shcue {
+  resize: vertical;
+}
+.shsum {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+/* a step's Position: ‹ and › under its label, filled as the sheet's other quiet buttons; muted when it can't move
+   that way */
+.shmvs {
+  display: flex;
+  gap: var(--space-2);
+}
+.shmv {
+  display: inline-flex; /* the arrow centred: a plain button is a block, where justify-content does nothing */
+  align-items: center;
+  width: var(--size-target);
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+}
+.shmv:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+.shmv:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.shbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5); /* groups (design/README.md, spacing) */
+}
+/* an empty hint or voice note takes no gap of its own */
+.shbody > :empty {
+  display: none;
+}
+/* fields of one group, one under the other (a − value + doesn't fit two to a row), 12 apart */
+.flds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* a hint under a field: part of it, 4px under it (design/README.md, spacing) */
+.fhint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.flds > .fhint {
+  margin-top: calc(var(--space-1) - var(--space-3)); /* under the fields above it, not 12 apart */
+}
+.lbl2 {
+  display: block;
+  margin-bottom: var(--space-2); /* a label sits 8px above its field */
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.shgrp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.shgrp > .lbl2 {
+  margin-bottom: 0; /* the group's gap is the label's */
+}
+/* a list's label row: its name (wrapping when long) and, at the end, List / Type: the same place for every list */
+.shrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.shrow .lbl2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.shgrp > .fhint {
+  margin-top: calc(var(--space-1) - var(--space-2)); /* how the list adds up: 4px under it or its hint, not 8 */
+}
+.shgrp > .shq {
+  align-self: flex-start; /* Hear one, under the combos */
+}
+/* a choice of two or three: buttons side by side, the chosen one outlined */
+/* a choice of two or three (Focus): one track, the chosen one lifted out of it */
+.seg {
+  display: flex;
+  flex-wrap: wrap; /* larger text: a choice that doesn't fit moves to the next line, not off the sheet (#212) */
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border); /* an outline, not a fill: the muted labels keep their contrast on every surface */
+}
+.seg button {
+  flex: 1 1 0; /* equal widths while they fit on one line */
+  min-width: fit-content; /* never narrower than the label, up to the full width */
+  white-space: normal; /* a label wider than the whole row wraps */
+  padding: 0 var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  background: none;
+  border-color: transparent;
+}
+.seg button:hover {
+  color: var(--text);
+  background: none;
+}
+.seg button.on {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--bg);
+  border-color: var(--border);
+}
+.lsw {
+  flex: none;
+  flex-wrap: nowrap;
+}
+.lsw button {
+  padding: 0 var(--space-3);
+}
+/* a list typed as plain text, as in the editor before the redesign */
+/* a list typed as text: as tall as what's in it (at least two lines), so nothing hides behind a scroll */
+.typed {
+  field-sizing: content;
+  min-height: calc(2lh + 2 * var(--space-3));
+  line-height: 1.5;
+  resize: none;
+}
+/* a fold (More settings, Moves per combo): a quiet bar, its name and what's in it or changed, a chevron at the end;
+   open, what's in it follows as groups */
+details.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+details.fold > summary::-webkit-details-marker {
+  display: none;
+}
+details.fold > summary:hover {
+  background: var(--fill-hover);
+}
+details.fold > summary > span {
+  flex: 1;
+  min-width: 0;
+}
+details.fold > summary :is(.dh, .mch) {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+details.fold > summary .mch {
+  color: var(--text); /* what's changed reads as a value, not as a hint */
+}
+details.fold > summary svg {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast);
+}
+details.fold[open] > summary svg {
+  transform: rotate(180deg);
+}
+details.fold > .body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5); /* groups, as in the sheet around it */
+  margin-top: var(--space-5);
+}
+/* a list in a step's sheet (combos, count words, a sequence's moves): rows on the sheet itself, as Moves per combo, a
+   line above and under the list and between its rows; + Word / Combo / Move its last row. Each row's words a field
+   without a box of its own (focus rings it) on the content's left edge; at its end, on the right edge, its one action:
+   a combo's or count word's bin, a move's time. An open move's choices follow it, without a line between them */
+.lrows {
+  display: flex;
+  flex-direction: column;
+  border-block: 1px solid var(--border);
+}
+.lrows > :is(.lrow, .ladd):not(:first-child) {
+  border-top: 1px solid var(--border);
+}
+.lrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.lrow input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-target);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.lrow input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* a count word's count: a muted number in a column of its own, so the words line up */
+.lnum {
+  flex: none;
+  min-width: 2ch;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* a row's bin: quiet until you point at it, its 18px icon on the content edge, its tap area past it */
+.lrm {
+  flex: none;
+  width: var(--size-target);
+  min-height: var(--size-target);
+  margin-right: calc((18px - var(--size-target)) / 2);
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+.lrm:hover {
+  background: none;
+  color: var(--danger-text);
+}
+/* + at the end of the list: a row like the others, not set apart as the Routines page's New routine is */
+.ladd.addrow {
+  min-height: var(--size-target);
+  margin: 0;
+}
+/* a move's time at the end of its row, its text on the row's inner edge: muted when it's the Each move time, in the
+   text colour when it's its own or a tap; a 44px tap area */
+.seqt {
+  flex: none;
+  min-width: var(--size-target);
+  margin-right: calc(
+    -1 * var(--space-2)
+  ); /* its text on the row's inner edge; the padding keeps a focus ring around it */
+  padding: 0 var(--space-2);
+  justify-content: flex-end;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.seqt:hover {
+  background: none;
+  color: var(--text);
+}
+.seqt.own {
+  color: var(--text);
+  font-weight: 600;
+}
+/* a move's time choices, open under its row: one part with it (no line between them, the row's time in the text
+   colour), on the list's inner edges, its fields 12 apart; Move up and Remove on one line at the end */
+.seqopt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) 0 var(--space-3);
+}
+.lrow.open .seqt {
+  color: var(--text);
+}
+.seqacts {
+  display: flex;
+  flex-wrap: wrap; /* larger text: Remove goes under Move up */
+  gap: var(--space-2);
+}
+/* the list, its + and what it's for, as one field: + 8 under the list, the hint 4 under that */
+.lst {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.lst > .fhint {
+  margin-top: calc(var(--space-1) - var(--space-2));
+}
+.shfoot {
+  display: flex;
+  flex-wrap: wrap; /* large text: Duplicate and Delete move to a line of their own */
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6); /* a part of its own: 24 under the step's fields */
+}
+/* reduce motion: a row lights up at once */
+@media (prefers-reduced-motion: reduce) {
+  .olrow {
+    transition: none;
+  }
+}
+/* small utilities for styles that repeat in the HTML templates. They stand in for inline styles, so like those they win
+   over the component rules (!important) */
+.text {
+  color: var(--text) !important;
+}
+.text-muted {
+  color: var(--text-muted) !important;
+}
+.fs-sm {
+  font-size: var(--fs-sm) !important;
+}
+.m-0 {
+  margin: 0 !important;
+}
+.mt-1 {
+  margin-top: var(--space-1) !important;
+}
+.mt-3 {
+  margin-top: var(--space-3) !important;
+}
+.mt-6 {
+  margin-top: var(--space-6) !important;
+}
+.mb-2 {
+  margin-bottom: var(--space-2) !important;
+}
+.mb-3 {
+  margin-bottom: var(--space-3) !important;
+}
+.span-all {
+  grid-column: 1/-1 !important;
+}
+.w-auto {
+  width: auto !important;
+  max-width: 100% !important;
+  align-self: flex-start !important;
+}
+.tap {
+  cursor: pointer !important;
+}
+/* one line ending in "…": a routine's name in a list (#220). The text stays whole for screen readers; give it a title
+   for the tooltip */
+.ell {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+/* only for screen readers: a heading or announcement that has no place on screen */
+.sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+.dim {
+  opacity: 0.5 !important;
+}
+.link {
+  padding: 0 !important;
+  text-decoration: underline !important;
+  color: inherit !important;
+}
+/* the sound control (ui/sound.js volCtl): mute, volume and level, as a panel under a speaker button or inline in Settings */
+.volctl {
+  display: contents; /* the panel is placed against the bar the speaker sits in */
+}
+#edit header {
+  position: relative;
+}
+.volpop {
+  position: absolute;
+  right: 0;
+  width: min(320px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 24px var(--shadow);
+  z-index: 5;
+}
+.volpop.up {
+  bottom: calc(100% + var(--space-2));
+}
+.volpop.down {
+  top: calc(100% + var(--space-2));
+}
+.volpop[hidden] {
+  display: none;
+}
+.volpop,
+.volrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.volpop .volmute,
+.volrow .volmute,
+#run .ctrl .volmute {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--tint-1);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.volmute[aria-pressed='true'],
+#run .ctrl .volmute[aria-pressed='true'] {
+  color: var(--accent-text);
+}
+.volrange {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.volpct {
+  flex: none;
+  min-width: 52px;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* a text button at the start or end of a view's header (Back, New): its icon or text sits on the content edge, its
+   padding (the rest of its tap area) sticks out past it, as the week's arrows do (.wnav) */
+.edge-start {
+  margin-left: calc(-1 * var(--space-4));
+}
+.edge-end {
+  margin-right: calc(-1 * var(--space-4));
+}
+/* a step's sheet in the Focus board's quiet look (issue 151): small capitals over each field, Type on a surface with
+   its choice raised, a length as − value + side by side, and Duplicate and Delete as quiet filled buttons. The fills are
+   one step lighter than what they sit on (--fill, with the buttons): the sheet on a phone is itself a surface, Routine
+   settings a screen on the page's background */
+/* the editor's field labels, in the step sheets and Routine settings alike: small capitals */
+:is(#edSheet, #e2Set) :is(label:not(.srow), .lbl2) {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+:is(#edSheet, #e2Set) :is(label, .lbl2) .dh {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#edSheet .seg {
+  border-color: transparent;
+  background: var(--fill);
+}
+#edSheet .seg button.on {
+  background: var(--bg);
+  border-color: var(--border);
+}
+#edSheet .durw {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+#edSheet .durw input {
+  order: 2;
+  flex: none;
+  width: 6rem;
+  padding: 0;
+  text-align: center;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#edSheet .durw .ds {
+  position: relative; /* its tap area (::after) around itself, not over the whole row: + covered − */
+  inset: auto; /* in the row, not where the field-inside layout puts it */
+  order: 1;
+  flex: none;
+  width: var(--size-target);
+  height: var(--size-target);
+  background: var(--fill);
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+#edSheet .durw .ds[data-d='1'] {
+  order: 3;
+}
+/* the editor's quiet buttons (Duplicate, Archive, Hear one) and the one look for taking something away (Delete,
+   Remove move, No rest: .rm, a quiet button with a bin and .danger's red words) are plain Quiet buttons: the fill
+   comes from --fill above */
+:is(#edSheet, #e2Set) :is(.shq, .rm) {
+  width: auto;
+}
+/* a number as − value + (ui/editor.js num; design/README.md: one way to set a number): the same buttons and box as a
+   length's, so they line up; its unit after the value */
+.nstep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nstep > button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-target);
+  height: var(--size-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--text);
+  font-size: var(--fs-lg);
+  touch-action: manipulation;
+  user-select: none;
+}
+.nstep > button:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+.nstep > button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.nval {
+  position: relative;
+  display: flex;
+  width: 6rem;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border-control); /* drawn inside, so the field itself is the full 44px tall */
+  background: var(--bg);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nval:focus-within {
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+/* the field fills the box, so all of it can be tapped; the number in the middle, or with a unit, ending just past the
+   middle with the unit after it, so the two sit in the middle together */
+.nval input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: center;
+  appearance: textfield; /* no browser arrows: − and + are beside it */
+}
+.nval:has(.nunit) input {
+  padding-right: calc(50% - 1ch);
+  text-align: right;
+}
+.nunit {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 1ch + var(--space-1));
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.nval input::-webkit-inner-spin-button,
+.nval input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+.nval input::placeholder {
+  color: var(--text-muted);
+}

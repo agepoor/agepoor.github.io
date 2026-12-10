@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- a page without scripts: nothing may run here (Firebase Hosting adds the app's own policy as a header) -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#171717" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="icon-192.png" type="image/png" />
+    <title>Privacy · PunchPace</title>
+    <meta name="description" content="What PunchPace stores, where, and how to see or delete it." />
+    <!-- the old addresses serve this page too; punchpace.app is the one to list -->
+    <link rel="canonical" href="https://punchpace.app/privacy.html" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="doc">
+      <p><a href="./">← PunchPace</a></p>
+      <h1>Privacy</h1>
+      <p class="muted">Last changed 10 December 2026</p>
+
+      <div class="card">
+        <p><b>In short:</b></p>
+        <ul>
+          <li>PunchPace works without an account. Then your routines, settings and workouts stay on your device.</li>
+          <li>
+            With an account, your routines and workouts are also stored with Google (Firebase), so they sync between
+            your devices. Sound and other settings stay on each device.
+          </li>
+          <li>
+            No ads, no tracking, and your data is never sold or shared for marketing. The app counts how often it’s
+            opened and its features are used, as totals per day without anything about you; you can turn that off.
+          </li>
+          <li>You can export everything, and delete your account and all synced data yourself, in Settings.</li>
+        </ul>
+      </div>
+
+      <h2>Who is responsible</h2>
+      <p>
+        PunchPace is made by Age Poortinga in the Netherlands, who decides what happens with your data. Questions or
+        requests:
+        <a href="mailto:hello@punchpace.app">hello@punchpace.app</a>.
+      </p>
+
+      <h2>Without an account</h2>
+      <p>
+        Your routines, settings and workout history are saved in your browser on this device. So is a random device code
+        and the kind of device (like “Android phone”), used to show where a workout is running. None of this is sent
+        anywhere. Opening Settings loads the code for signing in and syncing from Google’s servers, so Google sees your
+        IP address, as any website you visit does. The security check below only starts once you sign in.
+      </p>
+      <p>
+        After you’ve signed in on a device, it also remembers which account it last synced with (its email address), so
+        it never mixes in a different account by mistake. That stays on the device until you choose
+        <b>Sign out and clear</b> or <b>Reset all</b>, or delete your account.
+      </p>
+      <p>
+        This storage is only what the app needs to work, plus the usage counts waiting to be sent (below), which say
+        nothing about you. There are no tracking cookies, so the app doesn’t ask for consent.
+      </p>
+
+      <h2>With an account</h2>
+      <p>When you sign in with Google or GitHub, these are stored:</p>
+      <ul>
+        <li>
+          <b>Your sign-in</b>, in Firebase Authentication: your email address, name and profile photo link as Google or
+          GitHub give them, which sign-in you used, and when you signed up and last signed in. Google may store this in
+          the US.
+        </li>
+        <li>
+          <b>Your routines and workouts</b>, in the Firebase Realtime Database in Belgium: routines, their order,
+          workout history, your parts of the day, and while a workout runs, its progress with the device code and kind
+          of device, so your other devices can show it.
+        </li>
+        <li>
+          <b>A security check</b>: once you’re signed in, Google’s reCAPTCHA (Firebase App Check) checks that requests
+          come from the real PunchPace app and not from someone misusing it. It looks at signals from your device and
+          browser.
+        </li>
+      </ul>
+      <p>
+        Your sign-in and your routines and workouts are used to give you the account and sync you asked for (the legal
+        basis: carrying out what you signed up for). The security check and the server logs below keep the service safe
+        from misuse (the legal basis: a legitimate interest in keeping it safe; you can object, see Your rights). Your
+        email address isn’t used to send you anything; it only shows which account you’re signed in with.
+      </p>
+
+      <h2>Usage counts</h2>
+      <p>
+        To see whether PunchPace is used and which features matter, the app adds to a few totals per day: how often it’s
+        opened (and whether installed, signed in, or with parts of the day off), routines made, and workouts started
+        (and whether from Up next) and finished. That’s all that is sent: the name of what happened and the day. No
+        device code, account, routine name, note or anything else from your routines goes with it, and no cookies are
+        used, so the totals can’t be traced back to you or your device. Google sees the IP address the count comes from,
+        as for any request (see below); PunchPace never gets it. Until they’re sent, the counts wait on your device.
+        They’re stored in the same database as synced data (Google Firebase, in Belgium), and only PunchPace’s maker can
+        read them. The totals are kept as long as PunchPace runs. Turn them off in
+        <b>Settings → About → Share usage counts</b>; counts still waiting are then deleted too.
+      </p>
+
+      <h2>Problem reports</h2>
+      <p>
+        <b>Settings → About</b> can fill in a problem report for you: the app’s version, your browser and system (its
+        user agent), whether it’s installed, the screen size and language, and up to five errors from since the app
+        opened. Those errors are only kept in memory and are gone when you close the app. A report never contains your
+        routines, workouts or account. Nothing is sent by the app: it opens your email app or a GitHub issue with the
+        report filled in, or copies it for you to paste, and you see it and decide whether to send it. An email goes to
+        <a href="mailto:hello@punchpace.app">hello@punchpace.app</a> and is only used to answer and fix the problem. A
+        GitHub issue is public, and GitHub’s privacy statement applies to it.
+      </p>
+
+      <h2>Services involved</h2>
+      <ul>
+        <li>
+          <b>Google</b> (Firebase Authentication, Realtime Database, App Check with reCAPTCHA, and hosting of
+          punchpace.app): <a href="https://firebase.google.com/support/privacy">Firebase privacy</a>,
+          <a href="https://policies.google.com/privacy">Google privacy policy</a>.
+        </li>
+        <li>
+          <b>GitHub</b>, if you sign in with GitHub or open a problem report there, and for the app’s old address
+          (agepoor.github.io/repflow):
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+            >GitHub privacy statement</a
+          >.
+        </li>
+      </ul>
+      <p>
+        Google and GitHub may keep the usual server logs, such as IP addresses, to run and protect their services.
+        PunchPace doesn’t receive or use those. Both are US companies; data that goes to the US is protected under the
+        EU–US Data Privacy Framework and their standard data protection terms.
+      </p>
+
+      <h2>How long it’s kept</h2>
+      <p>
+        Until you delete it. <b>Delete account</b> in Settings removes your synced routines, workouts and sign-in right
+        away, on every device. When you delete a single routine or workout, a small marker (its code and the time) stays
+        in your account so your other devices remove it too; it goes when you delete the account. On a device,
+        <b>Sign out and clear</b> removes your routines, history, an unfinished workout and your account from it, in
+        every window of the app. <b>Reset all</b> in Settings removes everything the app keeps on the device, settings,
+        device code and the last account’s email included, and starts over as a fresh install. If you’re signed in, it
+        signs you out first and your account keeps its data.
+      </p>
+      <p>
+        The database is also backed up every day, in Belgium, so it can be put back after a fault. Backups are only used
+        for that. Each backup is deleted after 30 days and is gone for good 7 days later, so something you deleted can
+        stay in a backup for up to 37 days.
+      </p>
+
+      <h2>Your rights</h2>
+      <ul>
+        <li>
+          <b>See and take your data</b>: Export JSON in Settings saves your routines, settings and workouts in a file.
+          Settings shows the account you’re signed in with; email us for a copy of everything stored about your sign-in.
+        </li>
+        <li><b>Correct it</b>: edit your routines and history in the app.</li>
+        <li>
+          <b>Delete it</b>: Delete account in Settings; on a device, Sign out and clear, or Reset all to clear it fully.
+        </li>
+        <li>
+          <b>Ask or object</b>: email <a href="mailto:hello@punchpace.app">hello@punchpace.app</a>; you’ll get an answer
+          within a month.
+        </li>
+        <li>
+          <b>Complain</b>: to the Dutch data protection authority,
+          <a href="https://autoriteitpersoonsgegevens.nl/en">Autoriteit Persoonsgegevens</a>.
+        </li>
+      </ul>
+
+      <h2>Age</h2>
+      <p>An account is for people aged 16 or over. Younger people need permission from a parent or guardian.</p>
+
+      <h2>Changes</h2>
+      <p>
+        Changes to this page are dated at the top. PunchPace is open source, so you can check what it does in
+        <a href="https://github.com/agepoor/repflow">its code</a>, including every change to this page.
+      </p>
+    </main>
+  </body>
+</html>
